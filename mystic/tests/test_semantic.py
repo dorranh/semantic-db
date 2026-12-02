@@ -123,6 +123,30 @@ def test_group_order_filter(catalog: Catalog, engine: SessionContext) -> None:
     ) == [(10, 100)]
 
 
+def test_order_by_unprojected_field(catalog: Catalog, engine: SessionContext) -> None:
+    plan = {
+        "from": "orders",
+        "select": ["orders.id"],
+        "order_by": [{"field": "orders.amount", "direction": "desc"}],
+        "limit": 1,
+    }
+    assert rows(engine, catalog, plan) == [(10,)]
+
+
+def test_order_by_unprojected_group_key(
+    catalog: Catalog, engine: SessionContext
+) -> None:
+    plan = {
+        "from": "items",
+        "select": [{"aggregate": "sum", "field": "items.amount", "as": "total"}],
+        "group_by": ["items.oid"],
+        "order_by": [{"field": "items.oid", "direction": "desc"}],
+    }
+    assert rows(engine, catalog, plan) == [(20,), (100,)]
+    with pytest.raises(ValueError, match="Ungrouped order field"):
+        rows(engine, catalog, {**plan, "order_by": [{"field": "items.amount"}]})
+
+
 def test_metric_fanout_and_unknown_path(
     catalog: Catalog, engine: SessionContext
 ) -> None:

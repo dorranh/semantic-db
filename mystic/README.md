@@ -56,6 +56,21 @@ The extraction mode sticks to Datafusion SQL as a first step since we already ha
 
 ## Benchmarks
 
-TODO: Table of per-model accuracy metrics for different evaluation datasets.
+Execution accuracy is the percentage of questions whose generated SQL returned the expected result on DataFusion. The latest full-descriptor runs cover 66 Formula 1 questions and 100 Commerce questions.
 
-TODO: Instructions on format for providing your own eval dataset.
+| Model          | Dataset                 | Mode       | Descriptor | Execution accuracy |
+| -------------- | ----------------------- | ---------- | ---------- | -----------------: |
+| `gpt-6-sol`    | Commerce                | Direct     | DDL        |              83.0% |
+| `gpt-4.1-mini` | Commerce                | Direct     | DDL        |              67.0% |
+| `gpt-6-sol`    | BIRD Mini-Dev Formula 1 | Direct     | DDL        |              51.5% |
+| `gpt-6-sol`    | BIRD Mini-Dev Formula 1 | Direct     | Ossie      |              51.5% |
+| `gpt-6-sol`    | BIRD Mini-Dev Formula 1 | Extraction | Ossie      |              43.9% |
+| `gpt-6-sol`    | BIRD Mini-Dev Formula 1 | Extraction | DDL        |              42.4% |
+| `gpt-4.1-mini` | BIRD Mini-Dev Formula 1 | Direct     | Ossie      |              31.8% |
+| `gpt-4.1-mini` | BIRD Mini-Dev Formula 1 | Direct     | DDL        |              28.8% |
+| `gpt-4.1-mini` | BIRD Mini-Dev Formula 1 | Extraction | DDL        |              12.1% |
+| `gpt-4.1-mini` | BIRD Mini-Dev Formula 1 | Extraction | Ossie      |              10.6% |
+
+GPT Sol used the revised prompt and extraction compiler. GPT-4.1 Mini used the earlier baseline. [Sol results](docs/generated/sol-performance.md) · [Mini results](docs/generated/benchmarks.md)
+
+[How to add an evaluation dataset](docs/generated/evaluation.md#add-a-dataset)

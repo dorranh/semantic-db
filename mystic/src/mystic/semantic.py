@@ -51,7 +51,7 @@ class Predicate(_Node):
 
 
 class Ordering(_Node):
-    """Sort by a projected field or aggregate output alias."""
+    """Sort by a bound field, grouping key or aggregate output alias."""
 
     field: str
     direction: Literal["asc", "desc"] = "asc"
@@ -255,9 +255,12 @@ class _Compiler:
         if plan.order_by:
             order = []
             for term in plan.order_by:
-                if term.field not in outputs:
-                    raise ValueError(f"Order field must be projected: {term.field}")
-                order.append(f"{outputs[term.field]} {term.direction.upper()}")
+                expression = outputs.get(term.field)
+                if expression is None:
+                    if grouped and term.field not in plan.group_by:
+                        raise ValueError(f"Ungrouped order field {term.field}")
+                    expression, _ = self.field(term.field)
+                order.append(f"{expression} {term.direction.upper()}")
             parts.append("ORDER BY " + ", ".join(order))
         if plan.limit is not None:
             parts.append(f"LIMIT {plan.limit}")

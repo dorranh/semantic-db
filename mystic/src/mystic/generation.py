@@ -96,7 +96,14 @@ def _encoding() -> tiktoken.Encoding:
 
 
 def _instructions(settings: Settings) -> str:
-    base = f"Generate a single read-only {settings.dialect} query using only the supplied descriptor. Resolve relative dates against the supplied clock and timezone. "
+    base = (
+        f"Answer the question with a single read-only {settings.dialect} query over the descriptor. "
+        "Return exactly the requested attributes, in mention order. Keep stored components separate "
+        "and use native units unless the question asks for formatting or conversion. "
+        "Use filtering, grouping and ranking fields internally. Include them in the output only when requested. "
+        "Identify what one answer row represents and preserve that grain through joins and aggregation. "
+        "Resolve relative dates against the supplied clock and timezone. "
+    )
     if settings.mode == "direct":
         output = (
             'Return JSON {"sql":"..."}.'
@@ -107,7 +114,9 @@ def _instructions(settings: Settings) -> str:
     schema = json.dumps(QueryPlan.model_json_schema(), separators=(",", ":"))
     return base + (
         'Return one JSON object containing either "plan" or "unsupported" (a reason). '
-        "Use only catalog relations and named relationship steps. Qualify field references as occurrence.field. "
+        "Follow named edges from their catalog source to their target; use the join alias for that occurrence. "
+        "Use occurrence.field for column references. You can order by a bound field without selecting it. "
+        "For unique combinations of fields, group by those fields. "
         'Use this JSON Schema for the value of "plan": ' + schema
     )
 
