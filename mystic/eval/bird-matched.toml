@@ -1,0 +1,9 @@
+workers = 4
+
+[[configurations]]
+name = "direct-matched-ossie"
+mode = "direct"
+descriptor = "matched_ossie"
+dialect = "postgres"
+input_budget = 32768
+output_limit = 2048

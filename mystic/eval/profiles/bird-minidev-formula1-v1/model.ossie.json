@@ -7,6 +7,7 @@
         {
           "name": "circuits",
           "source": "circuits",
+          "description": "One row per circuit identity. A circuit can host many races across seasons.",
           "primary_key": [
             "circuitid"
           ],
@@ -57,7 +58,7 @@
                   "circuit reference name"
                 ]
               },
-              "description": "circuit reference name"
+              "description": "Short text identifier for the circuit."
             },
             {
               "name": "name",
@@ -95,7 +96,7 @@
                   "data": "{\"sql_type\": \"VARCHAR\", \"nullable\": true}"
                 }
               ],
-              "description": "location of circuit"
+              "description": "Locality of the circuit."
             },
             {
               "name": "country",
@@ -138,7 +139,7 @@
                   "latitude"
                 ]
               },
-              "description": "latitude of location of circuit"
+              "description": "Latitude in decimal degrees."
             },
             {
               "name": "lng",
@@ -162,7 +163,7 @@
                   "longitude"
                 ]
               },
-              "description": "longitude of location of circuit"
+              "description": "Longitude in decimal degrees."
             },
             {
               "name": "alt",
@@ -206,6 +207,7 @@
         {
           "name": "constructorresults",
           "source": "constructorresults",
+          "description": "Event-level points records for constructors. A constructor and race can have multiple source records.",
           "primary_key": [
             "constructorresultsid"
           ],
@@ -299,7 +301,7 @@
                   "data": "{\"sql_type\": \"DOUBLE PRECISION\", \"nullable\": true}"
                 }
               ],
-              "description": "points"
+              "description": "Constructor points credited for this race."
             },
             {
               "name": "status",
@@ -318,13 +320,14 @@
                   "data": "{\"sql_type\": \"VARCHAR\", \"nullable\": true}"
                 }
               ],
-              "description": "status"
+              "description": "Optional constructor result code. Recorded values include D."
             }
           ]
         },
         {
           "name": "constructorstandings",
           "source": "constructorstandings",
+          "description": "One championship standings snapshot per constructor and race. The race identifies the season and round at which the standing applies.",
           "primary_key": [
             "constructorstandingsid"
           ],
@@ -418,7 +421,7 @@
                   "data": "{\"sql_type\": \"DOUBLE PRECISION\", \"nullable\": false}"
                 }
               ],
-              "description": "how many points acquired in each race"
+              "description": "Cumulative constructor championship points through this round of the season."
             },
             {
               "name": "position",
@@ -437,7 +440,7 @@
                   "data": "{\"sql_type\": \"BIGINT\", \"nullable\": true}"
                 }
               ],
-              "description": "position or track of circuits"
+              "description": "Constructor championship rank at this round, with 1 denoting the leader."
             },
             {
               "name": "positiontext",
@@ -460,7 +463,8 @@
                 "synonyms": [
                   "position text"
                 ]
-              }
+              },
+              "description": "Text representation of the championship position."
             },
             {
               "name": "wins",
@@ -479,13 +483,14 @@
                   "data": "{\"sql_type\": \"BIGINT\", \"nullable\": false}"
                 }
               ],
-              "description": "wins"
+              "description": "Cumulative race wins credited to this constructor in the season through this round."
             }
           ]
         },
         {
           "name": "constructors",
           "source": "constructors",
+          "description": "One row per constructor identity. The constructor is the team recorded on a driver's entry for a race.",
           "primary_key": [
             "constructorid"
           ],
@@ -536,7 +541,7 @@
                   "Constructor Reference name"
                 ]
               },
-              "description": "Constructor Reference name"
+              "description": "Short text identifier for the constructor."
             },
             {
               "name": "name",
@@ -574,7 +579,7 @@
                   "data": "{\"sql_type\": \"VARCHAR\", \"nullable\": true}"
                 }
               ],
-              "description": "nationality of the constructor"
+              "description": "Constructor nationality recorded as a demonym."
             },
             {
               "name": "url",
@@ -600,6 +605,7 @@
         {
           "name": "driverstandings",
           "source": "driverstandings",
+          "description": "One championship standings snapshot per driver and race. The race identifies the season and round at which the standing applies.",
           "primary_key": [
             "driverstandingsid"
           ],
@@ -688,7 +694,7 @@
                   "data": "{\"sql_type\": \"DOUBLE PRECISION\", \"nullable\": false}"
                 }
               ],
-              "description": "how many points acquired in each race"
+              "description": "Cumulative driver championship points through this round of the season."
             },
             {
               "name": "position",
@@ -707,7 +713,7 @@
                   "data": "{\"sql_type\": \"BIGINT\", \"nullable\": true}"
                 }
               ],
-              "description": "position or track of circuits"
+              "description": "Driver championship rank at this round, with 1 denoting the leader."
             },
             {
               "name": "positiontext",
@@ -730,7 +736,8 @@
                 "synonyms": [
                   "position text"
                 ]
-              }
+              },
+              "description": "Text representation of the championship position, including classification codes."
             },
             {
               "name": "wins",
@@ -749,13 +756,14 @@
                   "data": "{\"sql_type\": \"BIGINT\", \"nullable\": false}"
                 }
               ],
-              "description": "wins"
+              "description": "Cumulative race wins credited to this driver in the season through this round."
             }
           ]
         },
         {
           "name": "drivers",
           "source": "drivers",
+          "description": "One row per driver identity. A driver's constructor and car number for a particular race are recorded on the entry.",
           "primary_key": [
             "driverid"
           ],
@@ -806,7 +814,7 @@
                   "driver reference name"
                 ]
               },
-              "description": "driver reference name"
+              "description": "Short text identifier for the driver."
             },
             {
               "name": "number",
@@ -825,7 +833,7 @@
                   "data": "{\"sql_type\": \"BIGINT\", \"nullable\": true}"
                 }
               ],
-              "description": "number"
+              "description": "Driver's permanent racing number when recorded."
             },
             {
               "name": "code",
@@ -844,7 +852,7 @@
                   "data": "{\"sql_type\": \"VARCHAR\", \"nullable\": true}"
                 }
               ],
-              "description": "abbreviated code for drivers"
+              "description": "Driver abbreviation when recorded. Many historical drivers have no code."
             },
             {
               "name": "forename",
@@ -925,7 +933,7 @@
                   "data": "{\"sql_type\": \"VARCHAR\", \"nullable\": true}"
                 }
               ],
-              "description": "nationality of drivers"
+              "description": "Driver nationality recorded as a demonym."
             },
             {
               "name": "url",
@@ -951,6 +959,7 @@
         {
           "name": "laptimes",
           "source": "laptimes",
+          "description": "One timed lap per race, driver and lap number. Each driver can contribute many laps in the same race.",
           "primary_key": [
             "raceid",
             "driverid",
@@ -1022,7 +1031,7 @@
                   "data": "{\"sql_type\": \"BIGINT\", \"nullable\": false}"
                 }
               ],
-              "description": "lap number"
+              "description": "Number of this lap within the race."
             },
             {
               "name": "position",
@@ -1041,7 +1050,7 @@
                   "data": "{\"sql_type\": \"BIGINT\", \"nullable\": true}"
                 }
               ],
-              "description": "position or track of circuits"
+              "description": "Driver's running position on this lap."
             },
             {
               "name": "time",
@@ -1060,7 +1069,7 @@
                   "data": "{\"sql_type\": \"VARCHAR\", \"nullable\": true}"
                 }
               ],
-              "description": "lap time"
+              "description": "Elapsed lap duration as text, usually M:SS.mmm. Long durations can include an hours component."
             },
             {
               "name": "milliseconds",
@@ -1079,13 +1088,14 @@
                   "data": "{\"sql_type\": \"BIGINT\", \"nullable\": true}"
                 }
               ],
-              "description": "milliseconds"
+              "description": "Elapsed duration of this single lap in integer milliseconds."
             }
           ]
         },
         {
           "name": "pitstops",
           "source": "pitstops",
+          "description": "One pit stop per race, driver and stop number.",
           "primary_key": [
             "raceid",
             "driverid",
@@ -1157,7 +1167,7 @@
                   "data": "{\"sql_type\": \"BIGINT\", \"nullable\": false}"
                 }
               ],
-              "description": "stop number"
+              "description": "Sequence number of this driver's stop in this race, starting at 1."
             },
             {
               "name": "lap",
@@ -1176,7 +1186,7 @@
                   "data": "{\"sql_type\": \"BIGINT\", \"nullable\": false}"
                 }
               ],
-              "description": "lap number"
+              "description": "Race lap on which the stop occurred."
             },
             {
               "name": "time",
@@ -1195,7 +1205,7 @@
                   "data": "{\"sql_type\": \"VARCHAR\", \"nullable\": false}"
                 }
               ],
-              "description": "time"
+              "description": "Time of day at which the stop occurred, formatted HH:MM:SS."
             },
             {
               "name": "duration",
@@ -1214,7 +1224,7 @@
                   "data": "{\"sql_type\": \"VARCHAR\", \"nullable\": true}"
                 }
               ],
-              "description": "duration time"
+              "description": "Elapsed stop duration as text in seconds with milliseconds, or M:SS.mmm for longer stops."
             },
             {
               "name": "milliseconds",
@@ -1233,13 +1243,14 @@
                   "data": "{\"sql_type\": \"BIGINT\", \"nullable\": true}"
                 }
               ],
-              "description": "milliseconds"
+              "description": "Elapsed duration of this pit stop in integer milliseconds."
             }
           ]
         },
         {
           "name": "qualifying",
           "source": "qualifying",
+          "description": "One qualifying result per driver and race. Session times and final qualifying placement refer to this event.",
           "primary_key": [
             "qualifyid"
           ],
@@ -1357,7 +1368,7 @@
                   "data": "{\"sql_type\": \"BIGINT\", \"nullable\": false}"
                 }
               ],
-              "description": "number"
+              "description": "Car number for this qualifying entry."
             },
             {
               "name": "position",
@@ -1376,7 +1387,7 @@
                   "data": "{\"sql_type\": \"BIGINT\", \"nullable\": true}"
                 }
               ],
-              "description": "position or track of circuit"
+              "description": "Final qualifying position for this race, with 1 denoting the best position."
             },
             {
               "name": "q1",
@@ -1400,7 +1411,7 @@
                   "qualifying 1"
                 ]
               },
-              "description": "time in qualifying 1"
+              "description": "Driver's recorded first-session qualifying lap time. A duration string typically formatted M:SS.mmm. A missing time is NULL."
             },
             {
               "name": "q2",
@@ -1424,7 +1435,7 @@
                   "qualifying 2"
                 ]
               },
-              "description": "time in qualifying 2"
+              "description": "Driver's recorded second-session qualifying lap time. A duration string typically formatted M:SS.mmm. NULL or an empty string indicates no recorded time."
             },
             {
               "name": "q3",
@@ -1448,13 +1459,14 @@
                   "qualifying 3"
                 ]
               },
-              "description": "time in qualifying 3"
+              "description": "Driver's recorded third-session qualifying lap time. A duration string typically formatted M:SS.mmm. NULL or an empty string indicates no recorded time."
             }
           ]
         },
         {
           "name": "races",
           "source": "races",
+          "description": "One calendar event per season and round, held at a circuit. A Grand Prix name can recur in multiple seasons.",
           "primary_key": [
             "raceid"
           ],
@@ -1500,7 +1512,7 @@
                   "data": "{\"sql_type\": \"BIGINT\", \"nullable\": false}"
                 }
               ],
-              "description": "year"
+              "description": "Season year."
             },
             {
               "name": "round",
@@ -1519,7 +1531,7 @@
                   "data": "{\"sql_type\": \"BIGINT\", \"nullable\": false}"
                 }
               ],
-              "description": "round"
+              "description": "Event number within the season, starting at 1."
             },
             {
               "name": "circuitid",
@@ -1562,7 +1574,7 @@
                   "data": "{\"sql_type\": \"VARCHAR\", \"nullable\": false}"
                 }
               ],
-              "description": "name of the race"
+              "description": "Grand Prix event name."
             },
             {
               "name": "date",
@@ -1581,7 +1593,7 @@
                   "data": "{\"sql_type\": \"DATE\", \"nullable\": false}"
                 }
               ],
-              "description": "duration time"
+              "description": "Calendar date of the race."
             },
             {
               "name": "time",
@@ -1600,7 +1612,7 @@
                   "data": "{\"sql_type\": \"VARCHAR\", \"nullable\": true}"
                 }
               ],
-              "description": "time of the location"
+              "description": "Scheduled race start as a time of day, when recorded."
             },
             {
               "name": "url",
@@ -1626,6 +1638,7 @@
         {
           "name": "results",
           "source": "results",
+          "description": "One driver entry's result in a race. Historical races can contain multiple entries for the same driver. Each entry records the car's constructor, race classification and event points.",
           "primary_key": [
             "resultid"
           ],
@@ -1743,7 +1756,7 @@
                   "data": "{\"sql_type\": \"BIGINT\", \"nullable\": true}"
                 }
               ],
-              "description": "number"
+              "description": "Car number used for this race entry."
             },
             {
               "name": "grid",
@@ -1762,7 +1775,7 @@
                   "data": "{\"sql_type\": \"BIGINT\", \"nullable\": false}"
                 }
               ],
-              "description": "the number identifying the area where cars are set into a grid formation in order to start the race."
+              "description": "Starting grid position. Numbered grid positions begin at 1 and some entries carry 0."
             },
             {
               "name": "position",
@@ -1781,7 +1794,7 @@
                   "data": "{\"sql_type\": \"BIGINT\", \"nullable\": true}"
                 }
               ],
-              "description": "The finishing position or track of circuits"
+              "description": "Numeric finishing position when classified with a numbered place."
             },
             {
               "name": "positiontext",
@@ -1804,7 +1817,8 @@
                 "synonyms": [
                   "position text"
                 ]
-              }
+              },
+              "description": "Finishing place as text or classification code such as R for retirement."
             },
             {
               "name": "positionorder",
@@ -1828,7 +1842,7 @@
                   "position order"
                 ]
               },
-              "description": "the finishing order of positions"
+              "description": "Numeric ordering of entries in the race result, including entries without a numbered finishing place."
             },
             {
               "name": "points",
@@ -1847,7 +1861,7 @@
                   "data": "{\"sql_type\": \"DOUBLE PRECISION\", \"nullable\": false}"
                 }
               ],
-              "description": "points"
+              "description": "Points credited to the driver for this race entry."
             },
             {
               "name": "laps",
@@ -1866,7 +1880,7 @@
                   "data": "{\"sql_type\": \"BIGINT\", \"nullable\": false}"
                 }
               ],
-              "description": "lap number"
+              "description": "Total laps completed by this entry."
             },
             {
               "name": "time",
@@ -1885,7 +1899,7 @@
                   "data": "{\"sql_type\": \"VARCHAR\", \"nullable\": true}"
                 }
               ],
-              "description": "finish time"
+              "description": "Published race finish time as text. Typically the winner's elapsed time or a following finisher's gap prefixed with +. NULL means no finish time was published for the entry."
             },
             {
               "name": "milliseconds",
@@ -1904,7 +1918,7 @@
                   "data": "{\"sql_type\": \"BIGINT\", \"nullable\": true}"
                 }
               ],
-              "description": "the actual finishing time of drivers in milliseconds"
+              "description": "Elapsed race time for this entry in milliseconds, when recorded."
             },
             {
               "name": "fastestlap",
@@ -1928,7 +1942,7 @@
                   "fastest lap"
                 ]
               },
-              "description": "fastest lap number"
+              "description": "Lap number on which the entry set its fastest lap."
             },
             {
               "name": "rank",
@@ -1947,7 +1961,7 @@
                   "data": "{\"sql_type\": \"BIGINT\", \"nullable\": true}"
                 }
               ],
-              "description": "starting rank positioned by fastest lap speed"
+              "description": "Rank of the entry's fastest lap within this race. Rank 1 is fastest. A zero or NULL does not give a ranked lap."
             },
             {
               "name": "fastestlaptime",
@@ -1971,7 +1985,7 @@
                   "fastest Lap Time"
                 ]
               },
-              "description": "fastest Lap Time"
+              "description": "Duration of this entry's fastest lap as text, typically M:SS.mmm, when recorded."
             },
             {
               "name": "fastestlapspeed",
@@ -1995,7 +2009,7 @@
                   "fastest Lap Speed"
                 ]
               },
-              "description": "fastest Lap Speed"
+              "description": "Average speed over the entry's fastest lap in km/h, stored as decimal text."
             },
             {
               "name": "statusid",
@@ -2019,13 +2033,14 @@
                   "status Id"
                 ]
               },
-              "description": "status ID"
+              "description": "Race outcome category. The status table supplies the label."
             }
           ]
         },
         {
           "name": "seasons",
           "source": "seasons",
+          "description": "One row per championship season, identified by year.",
           "primary_key": [
             "year"
           ],
@@ -2052,7 +2067,7 @@
                   "race ID"
                 ]
               },
-              "description": "the unique identification number identifying the race"
+              "description": "Championship season year."
             },
             {
               "name": "url",
@@ -2078,6 +2093,7 @@
         {
           "name": "status",
           "source": "status",
+          "description": "One race result status label per status ID. Labels include Finished, laps behind, retirement causes and other race outcomes.",
           "primary_key": [
             "statusid"
           ],

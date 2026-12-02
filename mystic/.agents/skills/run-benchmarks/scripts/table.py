@@ -10,8 +10,8 @@ type RowKey = tuple[str, str, str, str, str]
 
 # Configuration names distinguish release runs from the budget sweep's controls.
 SUITES = {
-    "bird-minidev-formula1-v1": (
-        "BIRD Mini-Dev Formula 1",
+    "bird-minidev-formula1-2026": (
+        "BIRD Mini-Dev Formula 1 (2026)",
         {"direct-ddl", "direct-ossie", "extraction-ddl", "extraction-ossie"},
     ),
     "commerce-v1": ("Commerce", {"commerce-direct-ddl"}),
@@ -20,6 +20,8 @@ SUITES = {
 
 def _scores(directory: Path) -> dict[RowKey, Fraction]:
     manifest = json.loads((directory / "manifest.json").read_bytes())
+    if manifest["dataset"] == "bird-minidev-formula1-v1":
+        return {}
     summary = json.loads((directory / "summary.json").read_bytes())
     dataset, suite = SUITES[manifest["dataset"]]
     check = summary["check"]
@@ -40,11 +42,17 @@ def _scores(directory: Path) -> dict[RowKey, Fraction]:
     scheduled: Counter[RowKey] = Counter()
     configs = manifest["configurations"]
     names = {cfg["name"].rsplit("/", 1)[0] for cfg in configs}
+    if manifest["dataset"] == "bird-minidev-formula1-2026" and names == {"bird-fixed"}:
+        return {}
     direct = (
         names == {"direct-ddl", "direct-ossie"}
-        and manifest["dataset"] == "bird-minidev-formula1-v1"
+        and manifest["dataset"] == "bird-minidev-formula1-2026"
     )
-    if names != suite and not direct:
+    control = manifest["dataset"] == "bird-minidev-formula1-2026" and names in (
+        {"direct-annotated-ddl"},
+        {"direct-matched-ossie"},
+    )
+    if names != suite and not direct and not control:
         raise ValueError(f"Expected the {dataset} release experiment in {directory}")
     for cfg in configs:
         settings = cfg["settings"]
@@ -63,7 +71,12 @@ def _scores(directory: Path) -> dict[RowKey, Fraction]:
             dataset,
             {"postgres": "PostgreSQL", "datafusion": "DataFusion"}[settings["dialect"]],
             settings["mode"].capitalize(),
-            {"ddl": "DDL", "ossie": "Ossie"}[cfg["descriptor"]],
+            {
+                "ddl": "DDL",
+                "ossie": "Ossie",
+                "annotated_ddl": "Annotated DDL",
+                "matched_ossie": "Matched Ossie",
+            }[cfg["descriptor"]],
         )
         correct[key] += score["correct"]
         scheduled[key] += total

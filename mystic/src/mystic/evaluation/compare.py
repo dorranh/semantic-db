@@ -108,6 +108,13 @@ def compare(
         fields = list(expected.schema)
         tolerances = [None] * len(fields)
         gold = _rows(expected)
+    if rules.bird_ex:
+        try:
+            return (
+                None if set(_rows(actual)) == set(gold) else "BIRD EX row sets differ"
+            )
+        except TypeError:
+            return "BIRD EX requires hashable result rows"
     if actual.num_columns != len(fields):
         return f"expected {len(fields)} columns, got {actual.num_columns}"
     if actual.num_rows != len(gold):

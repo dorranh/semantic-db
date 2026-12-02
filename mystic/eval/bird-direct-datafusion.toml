@@ -1,0 +1,17 @@
+workers = 4
+
+[defaults]
+dialect = "datafusion"
+input_budget = 32768
+output_limit = 2048
+selector = "full"
+
+[[configurations]]
+name = "direct-ddl"
+mode = "direct"
+descriptor = "ddl"
+
+[[configurations]]
+name = "direct-ossie"
+mode = "direct"
+descriptor = "ossie"

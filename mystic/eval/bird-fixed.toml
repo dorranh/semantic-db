@@ -1,0 +1,10 @@
+workers = 4
+
+[[configurations]]
+name = "bird-fixed"
+mode = "direct"
+descriptor = "annotated_ddl"
+dialect = "postgres"
+input_budget = 32768
+output_limit = 2048
+json_mode = false

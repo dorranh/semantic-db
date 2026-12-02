@@ -1,0 +1,120 @@
+{
+  "circuits": {
+    "description": "One row per circuit identity. A circuit can host many races across seasons.",
+    "fields": {
+      "circuitref": "Short text identifier for the circuit.",
+      "location": "Locality of the circuit.",
+      "lat": "Latitude in decimal degrees.",
+      "lng": "Longitude in decimal degrees."
+    }
+  },
+  "constructorresults": {
+    "description": "Event-level points records for constructors. A constructor and race can have multiple source records.",
+    "fields": {
+      "points": "Constructor points credited for this race.",
+      "status": "Optional constructor result code. Recorded values include D."
+    }
+  },
+  "constructors": {
+    "description": "One row per constructor identity. The constructor is the team recorded on a driver's entry for a race.",
+    "fields": {
+      "constructorref": "Short text identifier for the constructor.",
+      "nationality": "Constructor nationality recorded as a demonym."
+    }
+  },
+  "constructorstandings": {
+    "description": "One championship standings snapshot per constructor and race. The race identifies the season and round at which the standing applies.",
+    "fields": {
+      "points": "Cumulative constructor championship points through this round of the season.",
+      "position": "Constructor championship rank at this round, with 1 denoting the leader.",
+      "positiontext": "Text representation of the championship position.",
+      "wins": "Cumulative race wins credited to this constructor in the season through this round."
+    }
+  },
+  "drivers": {
+    "description": "One row per driver identity. A driver's constructor and car number for a particular race are recorded on the entry.",
+    "fields": {
+      "driverref": "Short text identifier for the driver.",
+      "number": "Driver's permanent racing number when recorded.",
+      "code": "Driver abbreviation when recorded. Many historical drivers have no code.",
+      "nationality": "Driver nationality recorded as a demonym."
+    }
+  },
+  "driverstandings": {
+    "description": "One championship standings snapshot per driver and race. The race identifies the season and round at which the standing applies.",
+    "fields": {
+      "points": "Cumulative driver championship points through this round of the season.",
+      "position": "Driver championship rank at this round, with 1 denoting the leader.",
+      "positiontext": "Text representation of the championship position, including classification codes.",
+      "wins": "Cumulative race wins credited to this driver in the season through this round."
+    }
+  },
+  "laptimes": {
+    "description": "One timed lap per race, driver and lap number. Each driver can contribute many laps in the same race.",
+    "fields": {
+      "lap": "Number of this lap within the race.",
+      "position": "Driver's running position on this lap.",
+      "time": "Elapsed lap duration as text, usually M:SS.mmm. Long durations can include an hours component.",
+      "milliseconds": "Elapsed duration of this single lap in integer milliseconds."
+    }
+  },
+  "pitstops": {
+    "description": "One pit stop per race, driver and stop number.",
+    "fields": {
+      "stop": "Sequence number of this driver's stop in this race, starting at 1.",
+      "lap": "Race lap on which the stop occurred.",
+      "time": "Time of day at which the stop occurred, formatted HH:MM:SS.",
+      "duration": "Elapsed stop duration as text in seconds with milliseconds, or M:SS.mmm for longer stops.",
+      "milliseconds": "Elapsed duration of this pit stop in integer milliseconds."
+    }
+  },
+  "qualifying": {
+    "description": "One qualifying result per driver and race. Session times and final qualifying placement refer to this event.",
+    "fields": {
+      "number": "Car number for this qualifying entry.",
+      "position": "Final qualifying position for this race, with 1 denoting the best position.",
+      "q1": "Driver's recorded first-session qualifying lap time. A duration string typically formatted M:SS.mmm. A missing time is NULL.",
+      "q2": "Driver's recorded second-session qualifying lap time. A duration string typically formatted M:SS.mmm. NULL or an empty string indicates no recorded time.",
+      "q3": "Driver's recorded third-session qualifying lap time. A duration string typically formatted M:SS.mmm. NULL or an empty string indicates no recorded time."
+    }
+  },
+  "races": {
+    "description": "One calendar event per season and round, held at a circuit. A Grand Prix name can recur in multiple seasons.",
+    "fields": {
+      "year": "Season year.",
+      "round": "Event number within the season, starting at 1.",
+      "name": "Grand Prix event name.",
+      "date": "Calendar date of the race.",
+      "time": "Scheduled race start as a time of day, when recorded."
+    }
+  },
+  "results": {
+    "description": "One driver entry's result in a race. Historical races can contain multiple entries for the same driver. Each entry records the car's constructor, race classification and event points.",
+    "fields": {
+      "number": "Car number used for this race entry.",
+      "grid": "Starting grid position. Numbered grid positions begin at 1 and some entries carry 0.",
+      "position": "Numeric finishing position when classified with a numbered place.",
+      "positiontext": "Finishing place as text or classification code such as R for retirement.",
+      "positionorder": "Numeric ordering of entries in the race result, including entries without a numbered finishing place.",
+      "points": "Points credited to the driver for this race entry.",
+      "laps": "Total laps completed by this entry.",
+      "time": "Published race finish time as text. Typically the winner's elapsed time or a following finisher's gap prefixed with +. NULL means no finish time was published for the entry.",
+      "milliseconds": "Elapsed race time for this entry in milliseconds, when recorded.",
+      "fastestlap": "Lap number on which the entry set its fastest lap.",
+      "rank": "Rank of the entry's fastest lap within this race. Rank 1 is fastest. A zero or NULL does not give a ranked lap.",
+      "fastestlaptime": "Duration of this entry's fastest lap as text, typically M:SS.mmm, when recorded.",
+      "fastestlapspeed": "Average speed over the entry's fastest lap in km/h, stored as decimal text.",
+      "statusid": "Race outcome category. The status table supplies the label."
+    }
+  },
+  "seasons": {
+    "description": "One row per championship season, identified by year.",
+    "fields": {
+      "year": "Championship season year."
+    }
+  },
+  "status": {
+    "description": "One race result status label per status ID. Labels include Finished, laps behind, retirement causes and other race outcomes.",
+    "fields": {}
+  }
+}

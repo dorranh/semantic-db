@@ -1,11 +1,14 @@
 """Rebuild Mystic benchmark descriptors from the vendored snapshots."""
 
+import ast
 import csv
 import hashlib
 import json
+import re
 import sqlite3
 from collections import defaultdict
 from contextlib import closing
+from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
@@ -98,7 +101,7 @@ def ddl(schemas: Record, edges: list[Record]) -> str:
 
 
 def formula1_model(
-    dataset: Path, schemas: Record, edges: list[Record]
+    dataset: Path, schemas: Record, edges: list[Record], semantics: Record
 ) -> tuple[Record, Record]:
     tables: list[Record] = []
     sources: Record = {}
@@ -107,6 +110,8 @@ def formula1_model(
         for p in (dataset / "source/database_description").glob("*.csv")
     }
     for name, schema in schemas.items():
+        table_notes = semantics[name]
+        field_notes = table_notes["fields"]
         path = desc_files[name]
         with path.open(encoding="utf-8-sig", errors="replace", newline="") as stream:
             descriptions = {
@@ -122,6 +127,7 @@ def formula1_model(
                 "datatype": {
                     "int64": "Integer",
                     "float64": "Float",
+                    "float32": "Float",
                     "utf8": "String",
                     "date32": "Date",
                 }[column["type"]],
@@ -144,7 +150,9 @@ def formula1_model(
             prose = row.get("column_description", "").strip()
             if label:
                 entry["ai_context"] = {"synonyms": [label]}
-            if prose:
+            if field in field_notes:
+                entry["description"] = field_notes[field]
+            elif prose:
                 entry["description"] = prose
             if label or prose:
                 sources[f"{name}.{field}"] = {
@@ -154,7 +162,10 @@ def formula1_model(
                         k
                         for k, v in [
                             ("column_name", label),
-                            ("column_description", prose),
+                            (
+                                "column_description",
+                                prose if field not in field_notes else "",
+                            ),
                         ]
                         if v
                     ],
@@ -164,6 +175,7 @@ def formula1_model(
             {
                 "name": name,
                 "source": name,
+                "description": table_notes["description"],
                 "primary_key": schema["primary_key"],
                 "fields": fields,
             }
@@ -236,7 +248,18 @@ def build(dataset: Path) -> None:
     }
     if dataset.name == BIRD:
         edges = foreign_keys(dataset / "source/formula_1.sqlite")
-        model, provenance["field_metadata"] = formula1_model(dataset, schemas, edges)
+        notes = output / "semantics.json"
+        model, provenance["field_metadata"] = formula1_model(
+            dataset, schemas, edges, read_json(notes)
+        )
+        provenance.update(
+            transform_version=3,
+            description_source={
+                "profile_file": notes.name,
+                "sha256": hashlib.sha256(notes.read_bytes()).hexdigest(),
+                "basis": ["schemas.json", "source/database_description/", "data/"],
+            },
+        )
         provenance["relationship_source"] = "source/formula_1.sqlite"
     else:
         model = read_json(dataset / "model.ossie.yaml")
@@ -255,6 +278,111 @@ def build(dataset: Path) -> None:
     write_json(output / "provenance.json", provenance)
 
 
+def reviewed_fields(path: Path) -> dict[str, dict[str, tuple[str, str, list]]]:
+    """Read physical types, field descriptions and literal samples from BIRD's pinned DDL."""
+    types = {"bigint": "int64", "real": "float32", "text": "utf8", "date": "date32"}
+    annotations: dict[str, dict[str, tuple[str, str, list]]] = {}
+    table_name = ""
+    for line in path.read_text().splitlines():
+        if table := re.fullmatch(r'CREATE TABLE "([^"]+)" \(', line):
+            table_name = table[1]
+            annotations[table_name] = {}
+        elif column := re.fullmatch(
+            r'\s+"([^"]+)" (\w+), -- (.*)example: (\[.*\])', line
+        ):
+            annotations[table_name][column[1]] = (
+                types[column[2]],
+                column[3].removesuffix("; "),
+                ast.literal_eval(column[4]),
+            )
+    return annotations
+
+
+def build_reviewed_formula1() -> None:
+    """Build the 2026 release from its pinned questions and annotated PostgreSQL DDL."""
+    dataset = ROOT / "datasets" / "bird-minidev-formula1-2026"
+    profile = ROOT / "profiles" / dataset.name
+    profile.mkdir(exist_ok=True)
+    old = ROOT / "datasets" / BIRD
+    source = dataset / "source"
+    schemas = read_json(old / "schemas.json")
+    notes = read_json(ROOT / "profiles" / BIRD / "semantics.json")
+    annotations = reviewed_fields(source / "annotated-schema.sql")
+    for table, schema in schemas.items():
+        for column in schema["columns"]:
+            column["type"] = annotations[table][column["name"]][0]
+
+    edges = foreign_keys(old / "source/formula_1.sqlite")
+    # The curated semantics describe the same fixture, with PostgreSQL REAL fields.
+    model, _ = formula1_model(old, schemas, edges, notes)
+    for relation in model["semantic_model"][0]["datasets"]:
+        fields = annotations[relation["name"]]
+        if fields.keys() != {f["name"] for f in relation["fields"]}:
+            raise ValueError(f"Incomplete BIRD annotations for {relation['name']}")
+        for field in relation["fields"]:
+            name = field["name"]
+            _, description, samples = fields[name]
+            if name not in notes[relation["name"]]["fields"] and description:
+                field["description"] = description
+            field.setdefault("ai_context", {})["sample_values"] = samples
+
+    matched = deepcopy(model)
+    for relation in matched["semantic_model"][0]["datasets"]:
+        relation.pop("description")
+        for field in relation["fields"]:
+            _, description, samples = annotations[relation["name"]][field["name"]]
+            field["description"] = description
+            field["ai_context"] = {"sample_values": samples}
+    write_json(profile / "bird.ossie.json", matched)
+    write_json(profile / "model.ossie.json", model)
+    (profile / "schema.sql").write_text(ddl(schemas, edges))
+    manifest = {
+        "format_version": 1,
+        "id": dataset.name,
+        "version": "2026.1",
+        "engine": "postgres",
+        "reference_engine": "postgres",
+        "cases": "cases.json",
+        "context": read_json(old / "manifest.json")["context"],
+        "required_paired_cases": 55,
+        "tables": {
+            name: {
+                "path": f"../{BIRD}/data/{name}.csv",
+                "row_count": schema["row_count"],
+                "primary_key": schema["primary_key"],
+                "columns": [
+                    {k: c[k] for k in ("name", "type", "nullable")}
+                    for c in schema["columns"]
+                ],
+            }
+            for name, schema in schemas.items()
+        },
+        "descriptors": {
+            "ddl": f"../../profiles/{dataset.name}/schema.sql",
+            "ossie": f"../../profiles/{dataset.name}/model.ossie.json",
+            "annotated_ddl": "source/annotated-schema.sql",
+        },
+    }
+    write_json(dataset / "manifest.json", manifest)
+    matched_manifest = dict(
+        manifest,
+        descriptors={"matched_ossie": f"../../profiles/{dataset.name}/bird.ossie.json"},
+    )
+    write_json(dataset / "matched-manifest.json", matched_manifest)
+    cases = [
+        {
+            "id": f"bird.2026.formula1.{r['question_id']}",
+            "question": r["question"],
+            "primary_group": r["difficulty"],
+            "sql": r["SQL"],
+            "comparison": {"bird_ex": True},
+        }
+        for r in read_json(source / "postgresql.json")
+    ]
+    write_json(dataset / "cases.json", cases)
+
+
 if __name__ == "__main__":
     for dataset_id in [BIRD, "commerce-v1"]:
         build(ROOT / "datasets" / dataset_id)
+    build_reviewed_formula1()

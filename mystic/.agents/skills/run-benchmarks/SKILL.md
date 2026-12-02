@@ -9,7 +9,7 @@ Work from the Mystic package root containing `baseline.toml`, `pyproject.toml` a
 
 ## Run
 
-Start Docker for native PostgreSQL runs. Use `uv sync --frozen --extra all`; single-engine runs can select the `postgres` or `datafusion` extra. Check the fixtures offline with `uv run --extra all mystic eval check eval/datasets/bird-minidev-formula1-v1` and `uv run --extra all mystic eval check eval/datasets/commerce-v1`. Expect 66 and 100 passing reference queries respectively. Commerce reports 15 additional companion cases separately.
+Start Docker for native PostgreSQL runs. Use `uv sync --frozen --extra all`; single-engine runs can select the `postgres` or `datafusion` extra. Check the fixtures offline with `uv run --extra all mystic eval check eval/datasets/bird-minidev-formula1-2026` and `uv run --extra all mystic eval check eval/datasets/commerce-v1`. Expect 55 and 100 passing reference queries respectively. Commerce reports 15 additional companion cases separately.
 
 For live evaluation, use the configured OpenAI-compatible endpoint. In the semantic-db workspace, source its configuration in the shell. A standalone checkout can use already-exported variables. Apply the requested model override **after** sourcing the file.
 
@@ -17,19 +17,28 @@ For live evaluation, use the configured OpenAI-compatible endpoint. In the seman
 set -a
 . ../.env
 set +a
-export OPENAI_MODEL=gpt-6-sol  # Example; use the requested API model ID.
+export OPENAI_MODEL=gpt-6.1-sol  # Example; use the requested API model ID.
 run_dir="runs/$(date -u +%Y%m%dT%H%M%SZ)-${OPENAI_MODEL//\//-}"
 ```
 
 ```sh
-uv run --extra all mystic eval run eval/datasets/bird-minidev-formula1-v1 --experiment baseline.toml --output "$run_dir/formula1"
+uv run --extra all mystic eval run eval/datasets/bird-minidev-formula1-2026 --experiment baseline.toml --output "$run_dir/formula1"
 uv run --extra all mystic eval run eval/datasets/commerce-v1 --experiment eval/commerce.toml --output "$run_dir/commerce"
-uv run --extra all mystic eval run eval/datasets/bird-minidev-formula1-v1 --experiment eval/budgets.toml --output "$run_dir/budgets"
+uv run --extra all mystic eval run eval/datasets/bird-minidev-formula1-2026 --experiment eval/budgets.toml --output "$run_dir/budgets"
 ```
+
+For the reviewed Formula 1 comparison include the annotated DDL, matched Ossie, and BIRD fixed-prompt arms. Use the same model for every arm.
+```sh
+uv run --extra postgres mystic eval run eval/datasets/bird-minidev-formula1-2026 --experiment eval/bird-annotated.toml --output "$run_dir/annotated"
+uv run --extra postgres mystic eval run eval/datasets/bird-minidev-formula1-2026/matched-manifest.json --experiment eval/bird-matched.toml --output "$run_dir/matched"
+uv run --extra postgres python eval/run_bird_control.py --output "$run_dir/control"
+```
+
+The fixed prompt includes the upstream evidence block. All reviewed arms use the 55 native PostgreSQL reference results and BIRD EX. The published PostgreSQL figure covers all 500 questions. Keep the legacy 66-question results in the historical reports.
 
 Formula 1 direct defaults to PostgreSQL and extraction uses DataFusion. For a native direct-only run use `eval/bird-direct.toml`. Commerce and the budget sweep use DataFusion. Check an alternate engine with `mystic eval check DATASET --engine datafusion`.
 
-Use the same output directory to resume an interrupted configuration with matching inputs. Use a fresh directory for an independent repetition or a changed configuration. Monitor `cases.jsonl` and check `summary.json` for completion and reference passes. If early results show a persistent provider or configuration error, diagnose it before spending the remainder of the run. Keep zero-coverage results in the budget report. At 512 tokens, the full Formula 1 descriptor normally overflows before a model call.
+Use the same output directory to resume an interrupted configuration with matching inputs. Use a fresh directory for an independent repetition or a changed configuration. Monitor `cases.jsonl` and check `summary.json` for completion and reference passes. Inspect provider failure diagnostics even when a summary is complete. An account-wide credit interruption makes the run unsuitable for publication until unanswered cases are retried. If early results show a persistent provider or configuration error, diagnose it before spending the remainder of the run. Keep zero-coverage results in the budget report. At 512 tokens, the full Formula 1 descriptor normally overflows before a model call.
 
 ## Refresh the README
 
@@ -43,4 +52,4 @@ uv run --extra all python .agents/skills/run-benchmarks/scripts/table.py "$run_d
 
 When asked to update the table, merge those rows into the `## Benchmarks` section of Mystic's `README.md`. Replace rows by (model, dataset, engine, mode, descriptor), retain other models, and sort the whole table by accuracy descending. Display one decimal place. Scores use correct results divided by all scheduled SQL-result cases, including failed or unsupported generations. Select the latest run even when an older run scored higher.
 
-Check the adjacent provenance note and links, especially when the prompt, compiler or dataset version changed between models. Verify row counts, descending order, and the README diff. For a model comparison, also check the paired case IDs and prompt hashes before describing inputs as identical. Report any differences.
+Keep the README Benchmarks section table-only and include only the reviewed 2026 Formula 1 and Commerce datasets. Record the BIRD fixed-prompt control and explanatory notes in the detailed benchmark report. Verify row counts, descending order, and the README diff. For a model comparison, also check the paired case IDs and prompt hashes before describing inputs as identical. Report any differences.

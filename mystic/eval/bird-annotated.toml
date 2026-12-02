@@ -1,0 +1,9 @@
+workers = 4
+
+[[configurations]]
+name = "direct-annotated-ddl"
+mode = "direct"
+descriptor = "annotated_ddl"
+dialect = "postgres"
+input_budget = 32768
+output_limit = 2048

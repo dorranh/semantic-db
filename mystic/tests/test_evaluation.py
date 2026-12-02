@@ -183,19 +183,24 @@ def test_wrong_reference_blocks_generation(tmp_path: Path) -> None:
     os.environ.get("MYSTIC_POSTGRES_TEST") != "1",
     reason="set MYSTIC_POSTGRES_TEST=1 to run the Docker fixture",
 )
-def test_native_postgres_and_mixed_run(tmp_path: Path) -> None:
+@pytest.mark.parametrize("pinned", [False, True])
+def test_native_postgres_and_mixed_run(tmp_path: Path, pinned: bool) -> None:
     fixture = tmp_path / "fixture"
     shutil.copytree(EXAMPLE, fixture)
     path = fixture / "manifest.json"
     manifest = json.loads(path.read_bytes())
     manifest["engine"] = "postgres"
+    if pinned:
+        manifest["reference_engine"] = "postgres"
     path.write_text(json.dumps(manifest))
     path = fixture / "cases.json"
     cases = json.loads(path.read_bytes())
     cases[0].update(
         reference_dialect="postgres",
         sql="SELECT title::text FROM books ORDER BY id",
-        datafusion_sql="SELECT title FROM books ORDER BY id",
+        datafusion_sql="SELECT 'unused' AS title"
+        if pinned
+        else "SELECT title FROM books ORDER BY id",
     )
     path.write_text(json.dumps(cases))
     experiment = tmp_path / "mixed.toml"
@@ -213,6 +218,9 @@ def test_native_postgres_and_mixed_run(tmp_path: Path) -> None:
     )
     engines = report["check"]["engines"]
     assert set(engines) == {"postgres", "datafusion"}
+    assert engines["datafusion"]["reference_engine"] == (
+        "postgres" if pinned else "datafusion"
+    )
     assert all(check["references_passed"] == 1 for check in engines.values())
     records = [
         json.loads(line)
@@ -242,3 +250,13 @@ def test_native_postgres_reference_and_session() -> None:
         with pytest.raises(TimeoutError):
             engine.execute("SELECT pg_sleep(1)", timeout=0.01)
         assert engine.execute("SELECT 1")[0][0].as_py() == 1
+
+
+def test_bird_execution_accuracy_uses_complete_sets_of_positional_rows() -> None:
+    gold = pa.table({"id": [1, 2], "label": ["a", "b"]})
+    duplicate = pa.table({"x": [2, 2, 2, 1], "y": ["b", "b", "b", "a"]})
+    rules = Comparison(bird_ex=True)
+    assert compare(duplicate, gold, rules) is None
+    assert compare(duplicate, gold, Comparison())
+    assert compare(duplicate.select(["y", "x"]), gold, rules)
+    assert compare(duplicate.slice(0, 3), gold, rules)

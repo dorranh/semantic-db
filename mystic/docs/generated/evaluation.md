@@ -6,20 +6,31 @@ Run from the Mystic checkout. Start Docker for PostgreSQL. Mystic starts a dispo
 
 ```sh
 uv sync --extra all
-uv run --extra all mystic eval check eval/datasets/bird-minidev-formula1-v1
-uv run --extra all mystic eval check eval/datasets/bird-minidev-formula1-v1 --engine datafusion
+uv run --extra all mystic eval check eval/datasets/bird-minidev-formula1-2026
+uv run --extra all mystic eval check eval/datasets/bird-minidev-formula1-2026 --engine datafusion
 uv run --extra all mystic eval check eval/datasets/commerce-v1
 ```
 
-Release descriptors live under `eval/profiles/`. Regenerate them after a snapshot update with `uv run --extra all python eval/build_profiles.py`. Formula 1 uses the same physical field types, nullability and declared keys in both catalogs. Its Ossie profile adds display labels and column descriptions. Per-field source provenance and descriptor checksums are recorded in `provenance.json`.
+The current Formula 1 suite uses all 55 PostgreSQL questions in the reviewed BIRD release. Both engines use PostgreSQL reference results and require Docker. The manifest points to typed CSVs shared with the older 66-question snapshot within Mystic. The archived suite remains available at `eval/datasets/bird-minidev-formula1-v1`.
+
+Run `uv run --extra all python eval/build_profiles.py` to rebuild the descriptors, manifests and reviewed cases offline. The curated Ossie file includes table descriptions and field-level `ai_context.sample_values`. The matched Ossie file carries the exact field annotations from BIRD's commented DDL. [Vendored annotations and provenance](../../eval/datasets/bird-minidev-formula1-2026/source/provenance.json) · [Curated descriptions](../../eval/profiles/bird-minidev-formula1-v1/semantics.json)
 
 For live model calls, export the OpenAI-compatible provider settings in your shell. In the semantic-db workspace, `set -a`, `. ../.env` and `set +a` load them. Run the four direct/extraction and DDL/Ossie configurations on Formula 1. Use the budget experiment to measure full-descriptor coverage and the effect of selecting smaller relation sets.
 
 ```sh
-uv run --extra postgres mystic eval run eval/datasets/bird-minidev-formula1-v1 --experiment eval/bird-direct.toml
-uv run --extra all mystic eval run eval/datasets/bird-minidev-formula1-v1 --experiment baseline.toml
-uv run --extra all mystic eval run eval/datasets/bird-minidev-formula1-v1 --experiment eval/budgets.toml
+uv run --extra postgres mystic eval run eval/datasets/bird-minidev-formula1-2026 --experiment eval/bird-direct.toml
+uv run --extra all mystic eval run eval/datasets/bird-minidev-formula1-2026 --experiment baseline.toml
+uv run --extra all mystic eval run eval/datasets/bird-minidev-formula1-2026 --experiment eval/bird-direct-datafusion.toml
+uv run --extra all mystic eval run eval/datasets/bird-minidev-formula1-2026 --experiment eval/budgets.toml
 uv run --extra all mystic eval run eval/datasets/commerce-v1 --experiment eval/commerce.toml
+```
+
+For the published-model comparison, export `OPENAI_MODEL=gpt-6.1-sol` after sourcing the provider settings. The annotated DDL and matched Ossie runs use Mystic’s question-only input. The fixed-prompt run includes upstream evidence and verifies each input against its original hash.
+
+```sh
+uv run --extra postgres mystic eval run eval/datasets/bird-minidev-formula1-2026 --experiment eval/bird-annotated.toml
+uv run --extra postgres mystic eval run eval/datasets/bird-minidev-formula1-2026/matched-manifest.json --experiment eval/bird-matched.toml
+uv run --extra postgres python eval/run_bird_control.py --output runs/bird-fixed-sol
 ```
 
 ## Add a dataset
@@ -28,7 +39,7 @@ Copy the [working example](../../eval/examples/catalog/manifest.json). In `manif
 
 Assign a unique ID, question and optional difficulty group (`primary_group`) to each case. Provide a frozen `expected` object or a relative path to one. Use an ordered array of column definitions and an array of positional rows, including duplicates. A column can declare `tolerance` with `relative` and `absolute` values. Use `comparison.ordered`, `assert_names` and `assert_physical_types` when these properties matter to the task.
 
-A case may supply a native reference query in `sql`. An explicit `reference_dialect` must match the manifest engine. Set `datafusion_sql` when an additional DataFusion run requires a different reference query. With frozen rows, preflight executes the query and verifies the result. With a query alone, its executed Arrow result supplies the oracle. Keep reference SQL, adjudications and expected rows private to the evaluator. The live request contains the question, selected descriptor, target dialect, clock and generation instructions.
+A case may supply a native reference query in `sql`. An optional manifest `reference_engine` pins gold execution to one database for every configuration. The reviewed Formula 1 cases set `comparison.bird_ex` to compare the sets of positional result rows using BIRD’s EX rule. An explicit `reference_dialect` must match the manifest engine. Set `datafusion_sql` when an additional DataFusion run requires a different reference query. With frozen rows, preflight executes the query and verifies the result. With a query alone, its executed Arrow result supplies the oracle. Keep reference SQL, adjudications and expected rows private to the evaluator. The live request contains the question, selected descriptor, target dialect, clock and generation instructions.
 
 ```sh
 uv run --extra all mystic eval check eval/examples/catalog

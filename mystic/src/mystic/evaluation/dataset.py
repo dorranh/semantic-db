@@ -34,6 +34,7 @@ class Table(BaseModel):
 class Comparison(BaseModel):
     """Case-specific rules for matching returned rows."""
 
+    bird_ex: bool = False
     ordered: bool = False
     assert_names: bool = False
     assert_physical_types: bool = False
@@ -100,12 +101,14 @@ class Dataset:
     cases: list[Case]
     fingerprint: str
     native_engine: Literal["postgres", "datafusion"]
+    reference_engine: Literal["postgres", "datafusion"] | None = None
 
 
 class _Manifest(BaseModel):
     model_config = ConfigDict(extra="ignore")
     format_version: Literal[1]
     engine: Literal["datafusion", "postgres"] | None = None
+    reference_engine: Literal["postgres", "datafusion"] | None = None
     id: str
     version: str
     cases: str
@@ -221,4 +224,5 @@ def load_dataset(path: Path) -> Dataset:
         cases,
         digest.hexdigest(),
         native_engine,
+        data.reference_engine,
     )

@@ -20,6 +20,7 @@ class Column(BaseModel):
     dtype: str
     expression: str
     description: str = ""
+    sample_values: list[str | int | float | bool | None] = Field(default_factory=list)
     nullable: bool | None = None
 
 
@@ -262,6 +263,7 @@ def _ossie_column(field: dict[str, Any], dialect: str) -> Column:
         expression=_expression(field, dialect, field["name"]),
         nullable=nullable,
         description=_description(field),
+        sample_values=(field.get("ai_context") or {}).get("sample_values", []),
     )
 
 

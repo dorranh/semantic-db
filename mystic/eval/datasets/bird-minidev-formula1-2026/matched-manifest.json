@@ -1,0 +1,609 @@
+{
+  "format_version": 1,
+  "id": "bird-minidev-formula1-2026",
+  "version": "2026.1",
+  "engine": "postgres",
+  "reference_engine": "postgres",
+  "cases": "cases.json",
+  "context": {
+    "reference_time": "2026-10-04T00:00:00Z",
+    "timezone": "UTC"
+  },
+  "required_paired_cases": 55,
+  "tables": {
+    "circuits": {
+      "path": "../bird-minidev-formula1-v1/data/circuits.csv",
+      "row_count": 72,
+      "primary_key": [
+        "circuitid"
+      ],
+      "columns": [
+        {
+          "name": "circuitid",
+          "type": "int64",
+          "nullable": false
+        },
+        {
+          "name": "circuitref",
+          "type": "utf8",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "utf8",
+          "nullable": false
+        },
+        {
+          "name": "location",
+          "type": "utf8",
+          "nullable": true
+        },
+        {
+          "name": "country",
+          "type": "utf8",
+          "nullable": true
+        },
+        {
+          "name": "lat",
+          "type": "float32",
+          "nullable": true
+        },
+        {
+          "name": "lng",
+          "type": "float32",
+          "nullable": true
+        },
+        {
+          "name": "alt",
+          "type": "int64",
+          "nullable": true
+        },
+        {
+          "name": "url",
+          "type": "utf8",
+          "nullable": false
+        }
+      ]
+    },
+    "constructorresults": {
+      "path": "../bird-minidev-formula1-v1/data/constructorresults.csv",
+      "row_count": 11082,
+      "primary_key": [
+        "constructorresultsid"
+      ],
+      "columns": [
+        {
+          "name": "constructorresultsid",
+          "type": "int64",
+          "nullable": false
+        },
+        {
+          "name": "raceid",
+          "type": "int64",
+          "nullable": false
+        },
+        {
+          "name": "constructorid",
+          "type": "int64",
+          "nullable": false
+        },
+        {
+          "name": "points",
+          "type": "float32",
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "type": "utf8",
+          "nullable": true
+        }
+      ]
+    },
+    "constructorstandings": {
+      "path": "../bird-minidev-formula1-v1/data/constructorstandings.csv",
+      "row_count": 11836,
+      "primary_key": [
+        "constructorstandingsid"
+      ],
+      "columns": [
+        {
+          "name": "constructorstandingsid",
+          "type": "int64",
+          "nullable": false
+        },
+        {
+          "name": "raceid",
+          "type": "int64",
+          "nullable": false
+        },
+        {
+          "name": "constructorid",
+          "type": "int64",
+          "nullable": false
+        },
+        {
+          "name": "points",
+          "type": "float32",
+          "nullable": false
+        },
+        {
+          "name": "position",
+          "type": "int64",
+          "nullable": true
+        },
+        {
+          "name": "positiontext",
+          "type": "utf8",
+          "nullable": true
+        },
+        {
+          "name": "wins",
+          "type": "int64",
+          "nullable": false
+        }
+      ]
+    },
+    "constructors": {
+      "path": "../bird-minidev-formula1-v1/data/constructors.csv",
+      "row_count": 208,
+      "primary_key": [
+        "constructorid"
+      ],
+      "columns": [
+        {
+          "name": "constructorid",
+          "type": "int64",
+          "nullable": false
+        },
+        {
+          "name": "constructorref",
+          "type": "utf8",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "utf8",
+          "nullable": false
+        },
+        {
+          "name": "nationality",
+          "type": "utf8",
+          "nullable": true
+        },
+        {
+          "name": "url",
+          "type": "utf8",
+          "nullable": false
+        }
+      ]
+    },
+    "driverstandings": {
+      "path": "../bird-minidev-formula1-v1/data/driverstandings.csv",
+      "row_count": 31578,
+      "primary_key": [
+        "driverstandingsid"
+      ],
+      "columns": [
+        {
+          "name": "driverstandingsid",
+          "type": "int64",
+          "nullable": false
+        },
+        {
+          "name": "raceid",
+          "type": "int64",
+          "nullable": false
+        },
+        {
+          "name": "driverid",
+          "type": "int64",
+          "nullable": false
+        },
+        {
+          "name": "points",
+          "type": "float32",
+          "nullable": false
+        },
+        {
+          "name": "position",
+          "type": "int64",
+          "nullable": true
+        },
+        {
+          "name": "positiontext",
+          "type": "utf8",
+          "nullable": true
+        },
+        {
+          "name": "wins",
+          "type": "int64",
+          "nullable": false
+        }
+      ]
+    },
+    "drivers": {
+      "path": "../bird-minidev-formula1-v1/data/drivers.csv",
+      "row_count": 840,
+      "primary_key": [
+        "driverid"
+      ],
+      "columns": [
+        {
+          "name": "driverid",
+          "type": "int64",
+          "nullable": false
+        },
+        {
+          "name": "driverref",
+          "type": "utf8",
+          "nullable": false
+        },
+        {
+          "name": "number",
+          "type": "int64",
+          "nullable": true
+        },
+        {
+          "name": "code",
+          "type": "utf8",
+          "nullable": true
+        },
+        {
+          "name": "forename",
+          "type": "utf8",
+          "nullable": false
+        },
+        {
+          "name": "surname",
+          "type": "utf8",
+          "nullable": false
+        },
+        {
+          "name": "dob",
+          "type": "date32",
+          "nullable": true
+        },
+        {
+          "name": "nationality",
+          "type": "utf8",
+          "nullable": true
+        },
+        {
+          "name": "url",
+          "type": "utf8",
+          "nullable": false
+        }
+      ]
+    },
+    "laptimes": {
+      "path": "../bird-minidev-formula1-v1/data/laptimes.csv",
+      "row_count": 400524,
+      "primary_key": [
+        "raceid",
+        "driverid",
+        "lap"
+      ],
+      "columns": [
+        {
+          "name": "raceid",
+          "type": "int64",
+          "nullable": false
+        },
+        {
+          "name": "driverid",
+          "type": "int64",
+          "nullable": false
+        },
+        {
+          "name": "lap",
+          "type": "int64",
+          "nullable": false
+        },
+        {
+          "name": "position",
+          "type": "int64",
+          "nullable": true
+        },
+        {
+          "name": "time",
+          "type": "utf8",
+          "nullable": true
+        },
+        {
+          "name": "milliseconds",
+          "type": "int64",
+          "nullable": true
+        }
+      ]
+    },
+    "pitstops": {
+      "path": "../bird-minidev-formula1-v1/data/pitstops.csv",
+      "row_count": 5815,
+      "primary_key": [
+        "raceid",
+        "driverid",
+        "stop"
+      ],
+      "columns": [
+        {
+          "name": "raceid",
+          "type": "int64",
+          "nullable": false
+        },
+        {
+          "name": "driverid",
+          "type": "int64",
+          "nullable": false
+        },
+        {
+          "name": "stop",
+          "type": "int64",
+          "nullable": false
+        },
+        {
+          "name": "lap",
+          "type": "int64",
+          "nullable": false
+        },
+        {
+          "name": "time",
+          "type": "utf8",
+          "nullable": false
+        },
+        {
+          "name": "duration",
+          "type": "utf8",
+          "nullable": true
+        },
+        {
+          "name": "milliseconds",
+          "type": "int64",
+          "nullable": true
+        }
+      ]
+    },
+    "qualifying": {
+      "path": "../bird-minidev-formula1-v1/data/qualifying.csv",
+      "row_count": 6967,
+      "primary_key": [
+        "qualifyid"
+      ],
+      "columns": [
+        {
+          "name": "qualifyid",
+          "type": "int64",
+          "nullable": false
+        },
+        {
+          "name": "raceid",
+          "type": "int64",
+          "nullable": false
+        },
+        {
+          "name": "driverid",
+          "type": "int64",
+          "nullable": false
+        },
+        {
+          "name": "constructorid",
+          "type": "int64",
+          "nullable": false
+        },
+        {
+          "name": "number",
+          "type": "int64",
+          "nullable": false
+        },
+        {
+          "name": "position",
+          "type": "int64",
+          "nullable": true
+        },
+        {
+          "name": "q1",
+          "type": "utf8",
+          "nullable": true
+        },
+        {
+          "name": "q2",
+          "type": "utf8",
+          "nullable": true
+        },
+        {
+          "name": "q3",
+          "type": "utf8",
+          "nullable": true
+        }
+      ]
+    },
+    "races": {
+      "path": "../bird-minidev-formula1-v1/data/races.csv",
+      "row_count": 954,
+      "primary_key": [
+        "raceid"
+      ],
+      "columns": [
+        {
+          "name": "raceid",
+          "type": "int64",
+          "nullable": false
+        },
+        {
+          "name": "year",
+          "type": "int64",
+          "nullable": false
+        },
+        {
+          "name": "round",
+          "type": "int64",
+          "nullable": false
+        },
+        {
+          "name": "circuitid",
+          "type": "int64",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "utf8",
+          "nullable": false
+        },
+        {
+          "name": "date",
+          "type": "date32",
+          "nullable": false
+        },
+        {
+          "name": "time",
+          "type": "utf8",
+          "nullable": true
+        },
+        {
+          "name": "url",
+          "type": "utf8",
+          "nullable": true
+        }
+      ]
+    },
+    "results": {
+      "path": "../bird-minidev-formula1-v1/data/results.csv",
+      "row_count": 23179,
+      "primary_key": [
+        "resultid"
+      ],
+      "columns": [
+        {
+          "name": "resultid",
+          "type": "int64",
+          "nullable": false
+        },
+        {
+          "name": "raceid",
+          "type": "int64",
+          "nullable": false
+        },
+        {
+          "name": "driverid",
+          "type": "int64",
+          "nullable": false
+        },
+        {
+          "name": "constructorid",
+          "type": "int64",
+          "nullable": false
+        },
+        {
+          "name": "number",
+          "type": "int64",
+          "nullable": true
+        },
+        {
+          "name": "grid",
+          "type": "int64",
+          "nullable": false
+        },
+        {
+          "name": "position",
+          "type": "int64",
+          "nullable": true
+        },
+        {
+          "name": "positiontext",
+          "type": "utf8",
+          "nullable": false
+        },
+        {
+          "name": "positionorder",
+          "type": "int64",
+          "nullable": false
+        },
+        {
+          "name": "points",
+          "type": "float32",
+          "nullable": false
+        },
+        {
+          "name": "laps",
+          "type": "int64",
+          "nullable": false
+        },
+        {
+          "name": "time",
+          "type": "utf8",
+          "nullable": true
+        },
+        {
+          "name": "milliseconds",
+          "type": "int64",
+          "nullable": true
+        },
+        {
+          "name": "fastestlap",
+          "type": "int64",
+          "nullable": true
+        },
+        {
+          "name": "rank",
+          "type": "int64",
+          "nullable": true
+        },
+        {
+          "name": "fastestlaptime",
+          "type": "utf8",
+          "nullable": true
+        },
+        {
+          "name": "fastestlapspeed",
+          "type": "utf8",
+          "nullable": true
+        },
+        {
+          "name": "statusid",
+          "type": "int64",
+          "nullable": false
+        }
+      ]
+    },
+    "seasons": {
+      "path": "../bird-minidev-formula1-v1/data/seasons.csv",
+      "row_count": 68,
+      "primary_key": [
+        "year"
+      ],
+      "columns": [
+        {
+          "name": "year",
+          "type": "int64",
+          "nullable": false
+        },
+        {
+          "name": "url",
+          "type": "utf8",
+          "nullable": false
+        }
+      ]
+    },
+    "status": {
+      "path": "../bird-minidev-formula1-v1/data/status.csv",
+      "row_count": 134,
+      "primary_key": [
+        "statusid"
+      ],
+      "columns": [
+        {
+          "name": "statusid",
+          "type": "int64",
+          "nullable": false
+        },
+        {
+          "name": "status",
+          "type": "utf8",
+          "nullable": false
+        }
+      ]
+    }
+  },
+  "descriptors": {
+    "matched_ossie": "../../profiles/bird-minidev-formula1-2026/bird.ossie.json"
+  }
+}

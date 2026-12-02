@@ -1,0 +1,2675 @@
+{
+  "version": "0.2.0.dev0",
+  "semantic_model": [
+    {
+      "name": "formula1",
+      "datasets": [
+        {
+          "name": "circuits",
+          "source": "circuits",
+          "primary_key": [
+            "circuitid"
+          ],
+          "fields": [
+            {
+              "name": "circuitid",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "circuitid"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": false}"
+                }
+              ],
+              "ai_context": {
+                "sample_values": [
+                  2,
+                  3
+                ]
+              },
+              "description": "unique identification number of the circuit"
+            },
+            {
+              "name": "circuitref",
+              "datatype": "String",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "circuitref"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"VARCHAR\", \"nullable\": false}"
+                }
+              ],
+              "ai_context": {
+                "sample_values": [
+                  "sepang",
+                  "bahrain"
+                ]
+              },
+              "description": "circuit reference name"
+            },
+            {
+              "name": "name",
+              "datatype": "String",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "name"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"VARCHAR\", \"nullable\": false}"
+                }
+              ],
+              "description": "full name of circuit",
+              "ai_context": {
+                "sample_values": [
+                  "Sepang International Circuit",
+                  "Bahrain International Circuit"
+                ]
+              }
+            },
+            {
+              "name": "location",
+              "datatype": "String",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "location"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"VARCHAR\", \"nullable\": true}"
+                }
+              ],
+              "description": "location of circuit",
+              "ai_context": {
+                "sample_values": [
+                  "Kuala Lumpur",
+                  "Sakhir"
+                ]
+              }
+            },
+            {
+              "name": "country",
+              "datatype": "String",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "country"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"VARCHAR\", \"nullable\": true}"
+                }
+              ],
+              "description": "country of circuit",
+              "ai_context": {
+                "sample_values": [
+                  "Malaysia",
+                  "Bahrain"
+                ]
+              }
+            },
+            {
+              "name": "lat",
+              "datatype": "Float",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "lat"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"REAL\", \"nullable\": true}"
+                }
+              ],
+              "ai_context": {
+                "sample_values": [
+                  2.76083,
+                  26.0325
+                ]
+              },
+              "description": "latitude of location of circuit"
+            },
+            {
+              "name": "lng",
+              "datatype": "Float",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "lng"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"REAL\", \"nullable\": true}"
+                }
+              ],
+              "ai_context": {
+                "sample_values": [
+                  101.738,
+                  50.5106
+                ]
+              },
+              "description": "longitude of location of circuit"
+            },
+            {
+              "name": "alt",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "alt"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": true}"
+                }
+              ],
+              "ai_context": {
+                "sample_values": []
+              },
+              "description": ""
+            },
+            {
+              "name": "url",
+              "datatype": "String",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "url"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"VARCHAR\", \"nullable\": false}"
+                }
+              ],
+              "description": "url",
+              "ai_context": {
+                "sample_values": [
+                  "http://en.wikipedia.org/wiki/Sepang_International_Circuit",
+                  "http://en.wikipedia.org/wiki/Bahrain_International_Circuit"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "constructorresults",
+          "source": "constructorresults",
+          "primary_key": [
+            "constructorresultsid"
+          ],
+          "fields": [
+            {
+              "name": "constructorresultsid",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "constructorresultsid"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": false}"
+                }
+              ],
+              "ai_context": {
+                "sample_values": [
+                  1,
+                  2
+                ]
+              },
+              "description": "constructor Results Id"
+            },
+            {
+              "name": "raceid",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "raceid"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": false}"
+                }
+              ],
+              "ai_context": {
+                "sample_values": [
+                  18
+                ]
+              },
+              "description": "race id"
+            },
+            {
+              "name": "constructorid",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "constructorid"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": false}"
+                }
+              ],
+              "ai_context": {
+                "sample_values": [
+                  1,
+                  2
+                ]
+              },
+              "description": "constructor id"
+            },
+            {
+              "name": "points",
+              "datatype": "Float",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "points"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"REAL\", \"nullable\": true}"
+                }
+              ],
+              "description": "points",
+              "ai_context": {
+                "sample_values": [
+                  14,
+                  8
+                ]
+              }
+            },
+            {
+              "name": "status",
+              "datatype": "String",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "status"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"VARCHAR\", \"nullable\": true}"
+                }
+              ],
+              "description": "status",
+              "ai_context": {
+                "sample_values": []
+              }
+            }
+          ]
+        },
+        {
+          "name": "constructorstandings",
+          "source": "constructorstandings",
+          "primary_key": [
+            "constructorstandingsid"
+          ],
+          "fields": [
+            {
+              "name": "constructorstandingsid",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "constructorstandingsid"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": false}"
+                }
+              ],
+              "ai_context": {
+                "sample_values": [
+                  1,
+                  2
+                ]
+              },
+              "description": "unique identification of the constructor standing records"
+            },
+            {
+              "name": "raceid",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "raceid"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": false}"
+                }
+              ],
+              "ai_context": {
+                "sample_values": [
+                  18
+                ]
+              },
+              "description": "id number identifying which races"
+            },
+            {
+              "name": "constructorid",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "constructorid"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": false}"
+                }
+              ],
+              "ai_context": {
+                "sample_values": [
+                  1,
+                  2
+                ]
+              },
+              "description": "id number identifying which id"
+            },
+            {
+              "name": "points",
+              "datatype": "Float",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "points"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"REAL\", \"nullable\": false}"
+                }
+              ],
+              "description": "how many points acquired in each race",
+              "ai_context": {
+                "sample_values": [
+                  14,
+                  8
+                ]
+              }
+            },
+            {
+              "name": "position",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "position"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": true}"
+                }
+              ],
+              "description": "position or track of circuits",
+              "ai_context": {
+                "sample_values": [
+                  1,
+                  3
+                ]
+              }
+            },
+            {
+              "name": "positiontext",
+              "datatype": "String",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "positiontext"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"VARCHAR\", \"nullable\": true}"
+                }
+              ],
+              "ai_context": {
+                "sample_values": [
+                  "1",
+                  "3"
+                ]
+              },
+              "description": "position text"
+            },
+            {
+              "name": "wins",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "wins"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": false}"
+                }
+              ],
+              "description": "wins",
+              "ai_context": {
+                "sample_values": [
+                  1,
+                  0
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "constructors",
+          "source": "constructors",
+          "primary_key": [
+            "constructorid"
+          ],
+          "fields": [
+            {
+              "name": "constructorid",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "constructorid"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": false}"
+                }
+              ],
+              "ai_context": {
+                "sample_values": [
+                  1,
+                  2
+                ]
+              },
+              "description": "the unique identification number identifying constructors"
+            },
+            {
+              "name": "constructorref",
+              "datatype": "String",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "constructorref"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"VARCHAR\", \"nullable\": false}"
+                }
+              ],
+              "ai_context": {
+                "sample_values": [
+                  "mclaren",
+                  "bmw_sauber"
+                ]
+              },
+              "description": "Constructor Reference name"
+            },
+            {
+              "name": "name",
+              "datatype": "String",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "name"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"VARCHAR\", \"nullable\": false}"
+                }
+              ],
+              "description": "full name of the constructor",
+              "ai_context": {
+                "sample_values": [
+                  "McLaren",
+                  "BMW Sauber"
+                ]
+              }
+            },
+            {
+              "name": "nationality",
+              "datatype": "String",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "nationality"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"VARCHAR\", \"nullable\": true}"
+                }
+              ],
+              "description": "nationality of the constructor",
+              "ai_context": {
+                "sample_values": [
+                  "British",
+                  "German"
+                ]
+              }
+            },
+            {
+              "name": "url",
+              "datatype": "String",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "url"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"VARCHAR\", \"nullable\": false}"
+                }
+              ],
+              "description": "the introduction website of the constructor",
+              "ai_context": {
+                "sample_values": [
+                  "http://en.wikipedia.org/wiki/McLaren",
+                  "http://en.wikipedia.org/wiki/BMW_Sauber"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "driverstandings",
+          "source": "driverstandings",
+          "primary_key": [
+            "driverstandingsid"
+          ],
+          "fields": [
+            {
+              "name": "driverstandingsid",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "driverstandingsid"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": false}"
+                }
+              ],
+              "ai_context": {
+                "sample_values": [
+                  1,
+                  2
+                ]
+              },
+              "description": "the unique identification number identifying driver standing records"
+            },
+            {
+              "name": "raceid",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "raceid"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": false}"
+                }
+              ],
+              "ai_context": {
+                "sample_values": [
+                  18
+                ]
+              },
+              "description": "id number identifying which races"
+            },
+            {
+              "name": "driverid",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "driverid"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": false}"
+                }
+              ],
+              "description": "id number identifying which drivers",
+              "ai_context": {
+                "sample_values": [
+                  1,
+                  2
+                ]
+              }
+            },
+            {
+              "name": "points",
+              "datatype": "Float",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "points"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"REAL\", \"nullable\": false}"
+                }
+              ],
+              "description": "how many points acquired in each race",
+              "ai_context": {
+                "sample_values": [
+                  10,
+                  8
+                ]
+              }
+            },
+            {
+              "name": "position",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "position"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": true}"
+                }
+              ],
+              "description": "position or track of circuits",
+              "ai_context": {
+                "sample_values": [
+                  1,
+                  2
+                ]
+              }
+            },
+            {
+              "name": "positiontext",
+              "datatype": "String",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "positiontext"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"VARCHAR\", \"nullable\": true}"
+                }
+              ],
+              "ai_context": {
+                "sample_values": [
+                  "1",
+                  "2"
+                ]
+              },
+              "description": "position text"
+            },
+            {
+              "name": "wins",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "wins"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": false}"
+                }
+              ],
+              "description": "wins",
+              "ai_context": {
+                "sample_values": [
+                  1,
+                  0
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "drivers",
+          "source": "drivers",
+          "primary_key": [
+            "driverid"
+          ],
+          "fields": [
+            {
+              "name": "driverid",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "driverid"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": false}"
+                }
+              ],
+              "ai_context": {
+                "sample_values": [
+                  1,
+                  2
+                ]
+              },
+              "description": "the unique identification number identifying each driver"
+            },
+            {
+              "name": "driverref",
+              "datatype": "String",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "driverref"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"VARCHAR\", \"nullable\": false}"
+                }
+              ],
+              "ai_context": {
+                "sample_values": [
+                  "hamilton",
+                  "heidfeld"
+                ]
+              },
+              "description": "driver reference name"
+            },
+            {
+              "name": "number",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "number"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": true}"
+                }
+              ],
+              "description": "number",
+              "ai_context": {
+                "sample_values": [
+                  44,
+                  6
+                ]
+              }
+            },
+            {
+              "name": "code",
+              "datatype": "String",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "code"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"VARCHAR\", \"nullable\": true}"
+                }
+              ],
+              "description": "abbreviated code for drivers",
+              "ai_context": {
+                "sample_values": [
+                  "HAM",
+                  "HEI"
+                ]
+              }
+            },
+            {
+              "name": "forename",
+              "datatype": "String",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "forename"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"VARCHAR\", \"nullable\": false}"
+                }
+              ],
+              "description": "forename",
+              "ai_context": {
+                "sample_values": [
+                  "Lewis",
+                  "Nick"
+                ]
+              }
+            },
+            {
+              "name": "surname",
+              "datatype": "String",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "surname"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"VARCHAR\", \"nullable\": false}"
+                }
+              ],
+              "description": "surname",
+              "ai_context": {
+                "sample_values": [
+                  "Hamilton",
+                  "Heidfeld"
+                ]
+              }
+            },
+            {
+              "name": "dob",
+              "datatype": "Date",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "dob"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"DATE\", \"nullable\": true}"
+                }
+              ],
+              "ai_context": {
+                "sample_values": [
+                  "1985-01-07",
+                  "1977-05-10"
+                ]
+              },
+              "description": "date of birth"
+            },
+            {
+              "name": "nationality",
+              "datatype": "String",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "nationality"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"VARCHAR\", \"nullable\": true}"
+                }
+              ],
+              "description": "nationality of drivers",
+              "ai_context": {
+                "sample_values": [
+                  "British",
+                  "German"
+                ]
+              }
+            },
+            {
+              "name": "url",
+              "datatype": "String",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "url"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"VARCHAR\", \"nullable\": false}"
+                }
+              ],
+              "description": "the introduction website of the drivers",
+              "ai_context": {
+                "sample_values": [
+                  "http://en.wikipedia.org/wiki/Lewis_Hamilton",
+                  "http://en.wikipedia.org/wiki/Nick_Heidfeld"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "laptimes",
+          "source": "laptimes",
+          "primary_key": [
+            "raceid",
+            "driverid",
+            "lap"
+          ],
+          "fields": [
+            {
+              "name": "raceid",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "raceid"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": false}"
+                }
+              ],
+              "ai_context": {
+                "sample_values": [
+                  2
+                ]
+              },
+              "description": "the identification number identifying race"
+            },
+            {
+              "name": "driverid",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "driverid"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": false}"
+                }
+              ],
+              "ai_context": {
+                "sample_values": [
+                  1
+                ]
+              },
+              "description": "the identification number identifying each driver"
+            },
+            {
+              "name": "lap",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "lap"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": false}"
+                }
+              ],
+              "description": "lap number",
+              "ai_context": {
+                "sample_values": [
+                  1,
+                  2
+                ]
+              }
+            },
+            {
+              "name": "position",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "position"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": true}"
+                }
+              ],
+              "description": "position or track of circuits",
+              "ai_context": {
+                "sample_values": [
+                  10,
+                  11
+                ]
+              }
+            },
+            {
+              "name": "time",
+              "datatype": "String",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "time"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"VARCHAR\", \"nullable\": true}"
+                }
+              ],
+              "description": "lap time",
+              "ai_context": {
+                "sample_values": [
+                  "1:52.965",
+                  "1:41.865"
+                ]
+              }
+            },
+            {
+              "name": "milliseconds",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "milliseconds"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": true}"
+                }
+              ],
+              "description": "milliseconds",
+              "ai_context": {
+                "sample_values": [
+                  112965,
+                  101865
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "pitstops",
+          "source": "pitstops",
+          "primary_key": [
+            "raceid",
+            "driverid",
+            "stop"
+          ],
+          "fields": [
+            {
+              "name": "raceid",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "raceid"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": false}"
+                }
+              ],
+              "ai_context": {
+                "sample_values": [
+                  842
+                ]
+              },
+              "description": "the identification number identifying race"
+            },
+            {
+              "name": "driverid",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "driverid"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": false}"
+                }
+              ],
+              "ai_context": {
+                "sample_values": [
+                  1,
+                  2
+                ]
+              },
+              "description": "the identification number identifying each driver"
+            },
+            {
+              "name": "stop",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "stop"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": false}"
+                }
+              ],
+              "description": "stop number",
+              "ai_context": {
+                "sample_values": [
+                  1,
+                  2
+                ]
+              }
+            },
+            {
+              "name": "lap",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "lap"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": false}"
+                }
+              ],
+              "description": "lap number",
+              "ai_context": {
+                "sample_values": [
+                  12,
+                  24
+                ]
+              }
+            },
+            {
+              "name": "time",
+              "datatype": "String",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "time"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"VARCHAR\", \"nullable\": false}"
+                }
+              ],
+              "description": "time",
+              "ai_context": {
+                "sample_values": [
+                  "16:24:40",
+                  "16:45:48"
+                ]
+              }
+            },
+            {
+              "name": "duration",
+              "datatype": "String",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "duration"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"VARCHAR\", \"nullable\": true}"
+                }
+              ],
+              "description": "duration time",
+              "ai_context": {
+                "sample_values": [
+                  "22.552",
+                  "22.611"
+                ]
+              }
+            },
+            {
+              "name": "milliseconds",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "milliseconds"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": true}"
+                }
+              ],
+              "description": "milliseconds",
+              "ai_context": {
+                "sample_values": [
+                  22552,
+                  22611
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "qualifying",
+          "source": "qualifying",
+          "primary_key": [
+            "qualifyid"
+          ],
+          "fields": [
+            {
+              "name": "qualifyid",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "qualifyid"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": false}"
+                }
+              ],
+              "ai_context": {
+                "sample_values": [
+                  23,
+                  24
+                ]
+              },
+              "description": "the unique identification number identifying qualifying"
+            },
+            {
+              "name": "raceid",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "raceid"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": false}"
+                }
+              ],
+              "ai_context": {
+                "sample_values": [
+                  19
+                ]
+              },
+              "description": "the identification number identifying each race"
+            },
+            {
+              "name": "driverid",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "driverid"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": false}"
+                }
+              ],
+              "ai_context": {
+                "sample_values": [
+                  13,
+                  8
+                ]
+              },
+              "description": "the identification number identifying each driver"
+            },
+            {
+              "name": "constructorid",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "constructorid"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": false}"
+                }
+              ],
+              "ai_context": {
+                "sample_values": [
+                  6,
+                  1
+                ]
+              },
+              "description": "constructor Id"
+            },
+            {
+              "name": "number",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "number"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": false}"
+                }
+              ],
+              "description": "number",
+              "ai_context": {
+                "sample_values": [
+                  2,
+                  1
+                ]
+              }
+            },
+            {
+              "name": "position",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "position"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": true}"
+                }
+              ],
+              "description": "position or track of circuit",
+              "ai_context": {
+                "sample_values": [
+                  1,
+                  2
+                ]
+              }
+            },
+            {
+              "name": "q1",
+              "datatype": "String",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "q1"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"VARCHAR\", \"nullable\": true}"
+                }
+              ],
+              "ai_context": {
+                "sample_values": [
+                  "1:35.347",
+                  "1:35.645"
+                ]
+              },
+              "description": "time in qualifying 1"
+            },
+            {
+              "name": "q2",
+              "datatype": "String",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "q2"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"VARCHAR\", \"nullable\": true}"
+                }
+              ],
+              "ai_context": {
+                "sample_values": [
+                  "1:34.412",
+                  "1:34.188"
+                ]
+              },
+              "description": "time in qualifying 2"
+            },
+            {
+              "name": "q3",
+              "datatype": "String",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "q3"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"VARCHAR\", \"nullable\": true}"
+                }
+              ],
+              "ai_context": {
+                "sample_values": [
+                  "1:35.748",
+                  "1:36.230"
+                ]
+              },
+              "description": "time in qualifying 3"
+            }
+          ]
+        },
+        {
+          "name": "races",
+          "source": "races",
+          "primary_key": [
+            "raceid"
+          ],
+          "fields": [
+            {
+              "name": "raceid",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "raceid"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": false}"
+                }
+              ],
+              "ai_context": {
+                "sample_values": [
+                  2,
+                  3
+                ]
+              },
+              "description": "the unique identification number identifying the race"
+            },
+            {
+              "name": "year",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "year"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": false}"
+                }
+              ],
+              "description": "year",
+              "ai_context": {
+                "sample_values": [
+                  2009
+                ]
+              }
+            },
+            {
+              "name": "round",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "round"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": false}"
+                }
+              ],
+              "description": "round",
+              "ai_context": {
+                "sample_values": [
+                  2,
+                  3
+                ]
+              }
+            },
+            {
+              "name": "circuitid",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "circuitid"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": false}"
+                }
+              ],
+              "ai_context": {
+                "sample_values": [
+                  2,
+                  17
+                ]
+              },
+              "description": "circuit Id"
+            },
+            {
+              "name": "name",
+              "datatype": "String",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "name"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"VARCHAR\", \"nullable\": false}"
+                }
+              ],
+              "description": "name of the race",
+              "ai_context": {
+                "sample_values": [
+                  "Malaysian Grand Prix",
+                  "Chinese Grand Prix"
+                ]
+              }
+            },
+            {
+              "name": "date",
+              "datatype": "Date",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "date"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"DATE\", \"nullable\": false}"
+                }
+              ],
+              "description": "duration time",
+              "ai_context": {
+                "sample_values": [
+                  "2009-04-05",
+                  "2009-04-19"
+                ]
+              }
+            },
+            {
+              "name": "time",
+              "datatype": "String",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "time"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"VARCHAR\", \"nullable\": true}"
+                }
+              ],
+              "description": "time of the location",
+              "ai_context": {
+                "sample_values": [
+                  "09:00:00",
+                  "07:00:00"
+                ]
+              }
+            },
+            {
+              "name": "url",
+              "datatype": "String",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "url"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"VARCHAR\", \"nullable\": true}"
+                }
+              ],
+              "description": "introduction of races",
+              "ai_context": {
+                "sample_values": [
+                  "http://en.wikipedia.org/wiki/2009_Malaysian_Grand_Prix",
+                  "http://en.wikipedia.org/wiki/2009_Chinese_Grand_Prix"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "results",
+          "source": "results",
+          "primary_key": [
+            "resultid"
+          ],
+          "fields": [
+            {
+              "name": "resultid",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "resultid"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": false}"
+                }
+              ],
+              "ai_context": {
+                "sample_values": [
+                  23,
+                  24
+                ]
+              },
+              "description": "the unique identification number identifying race result"
+            },
+            {
+              "name": "raceid",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "raceid"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": false}"
+                }
+              ],
+              "ai_context": {
+                "sample_values": [
+                  19
+                ]
+              },
+              "description": "the identification number identifying the race"
+            },
+            {
+              "name": "driverid",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "driverid"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": false}"
+                }
+              ],
+              "ai_context": {
+                "sample_values": [
+                  8,
+                  9
+                ]
+              },
+              "description": "the identification number identifying the driver"
+            },
+            {
+              "name": "constructorid",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "constructorid"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": false}"
+                }
+              ],
+              "ai_context": {
+                "sample_values": [
+                  6,
+                  2
+                ]
+              },
+              "description": "the identification number identifying which constructors"
+            },
+            {
+              "name": "number",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "number"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": true}"
+                }
+              ],
+              "description": "number",
+              "ai_context": {
+                "sample_values": [
+                  1,
+                  4
+                ]
+              }
+            },
+            {
+              "name": "grid",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "grid"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": false}"
+                }
+              ],
+              "description": "the number identifying the area where cars are set into a grid formation in order to start the race.",
+              "ai_context": {
+                "sample_values": [
+                  2,
+                  4
+                ]
+              }
+            },
+            {
+              "name": "position",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "position"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": true}"
+                }
+              ],
+              "description": "The finishing position or track of circuits",
+              "ai_context": {
+                "sample_values": [
+                  1,
+                  2
+                ]
+              }
+            },
+            {
+              "name": "positiontext",
+              "datatype": "String",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "positiontext"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"VARCHAR\", \"nullable\": false}"
+                }
+              ],
+              "ai_context": {
+                "sample_values": [
+                  "1",
+                  "2"
+                ]
+              },
+              "description": "position text"
+            },
+            {
+              "name": "positionorder",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "positionorder"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": false}"
+                }
+              ],
+              "ai_context": {
+                "sample_values": [
+                  1,
+                  2
+                ]
+              },
+              "description": "the finishing order of positions"
+            },
+            {
+              "name": "points",
+              "datatype": "Float",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "points"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"REAL\", \"nullable\": false}"
+                }
+              ],
+              "description": "points",
+              "ai_context": {
+                "sample_values": [
+                  10,
+                  8
+                ]
+              }
+            },
+            {
+              "name": "laps",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "laps"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": false}"
+                }
+              ],
+              "description": "lap number",
+              "ai_context": {
+                "sample_values": [
+                  56
+                ]
+              }
+            },
+            {
+              "name": "time",
+              "datatype": "String",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "time"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"VARCHAR\", \"nullable\": true}"
+                }
+              ],
+              "description": "finish time",
+              "ai_context": {
+                "sample_values": [
+                  "1:31:18.555",
+                  "+19.570"
+                ]
+              }
+            },
+            {
+              "name": "milliseconds",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "milliseconds"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": true}"
+                }
+              ],
+              "description": "the actual finishing time of drivers in milliseconds",
+              "ai_context": {
+                "sample_values": [
+                  5478555,
+                  5498125
+                ]
+              }
+            },
+            {
+              "name": "fastestlap",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "fastestlap"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": true}"
+                }
+              ],
+              "ai_context": {
+                "sample_values": [
+                  37,
+                  39
+                ]
+              },
+              "description": "fastest lap number"
+            },
+            {
+              "name": "rank",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "rank"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": true}"
+                }
+              ],
+              "description": "starting rank positioned by fastest lap speed",
+              "ai_context": {
+                "sample_values": [
+                  2,
+                  6
+                ]
+              }
+            },
+            {
+              "name": "fastestlaptime",
+              "datatype": "String",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "fastestlaptime"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"VARCHAR\", \"nullable\": true}"
+                }
+              ],
+              "ai_context": {
+                "sample_values": [
+                  "1:35.405",
+                  "1:35.921"
+                ]
+              },
+              "description": "fastest Lap Time"
+            },
+            {
+              "name": "fastestlapspeed",
+              "datatype": "String",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "fastestlapspeed"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"VARCHAR\", \"nullable\": true}"
+                }
+              ],
+              "ai_context": {
+                "sample_values": [
+                  "209.158",
+                  "208.033"
+                ]
+              },
+              "description": "fastest Lap Speed"
+            },
+            {
+              "name": "statusid",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "statusid"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": false}"
+                }
+              ],
+              "ai_context": {
+                "sample_values": [
+                  1
+                ]
+              },
+              "description": "status ID"
+            }
+          ]
+        },
+        {
+          "name": "seasons",
+          "source": "seasons",
+          "primary_key": [
+            "year"
+          ],
+          "fields": [
+            {
+              "name": "year",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "year"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": false}"
+                }
+              ],
+              "ai_context": {
+                "sample_values": [
+                  1950,
+                  1951
+                ]
+              },
+              "description": "the unique identification number identifying the race"
+            },
+            {
+              "name": "url",
+              "datatype": "String",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "url"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"VARCHAR\", \"nullable\": false}"
+                }
+              ],
+              "description": "website link of season race introduction",
+              "ai_context": {
+                "sample_values": [
+                  "http://en.wikipedia.org/wiki/1950_Formula_One_season",
+                  "http://en.wikipedia.org/wiki/1951_Formula_One_season"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "status",
+          "source": "status",
+          "primary_key": [
+            "statusid"
+          ],
+          "fields": [
+            {
+              "name": "statusid",
+              "datatype": "Integer",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "statusid"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"BIGINT\", \"nullable\": false}"
+                }
+              ],
+              "ai_context": {
+                "sample_values": [
+                  1,
+                  2
+                ]
+              },
+              "description": "the unique identification number identifying status"
+            },
+            {
+              "name": "status",
+              "datatype": "String",
+              "expression": {
+                "dialects": [
+                  {
+                    "dialect": "ANSI_SQL",
+                    "expression": "status"
+                  }
+                ]
+              },
+              "custom_extensions": [
+                {
+                  "vendor_name": "MYSTIC",
+                  "data": "{\"sql_type\": \"VARCHAR\", \"nullable\": false}"
+                }
+              ],
+              "description": "full name of status",
+              "ai_context": {
+                "sample_values": [
+                  "Finished",
+                  "Disqualified"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "relationships": [
+        {
+          "name": "constructorresults_constructorid_constructors",
+          "from": "constructorresults",
+          "to": "constructors",
+          "from_columns": [
+            "constructorid"
+          ],
+          "to_columns": [
+            "constructorid"
+          ]
+        },
+        {
+          "name": "constructorresults_raceid_races",
+          "from": "constructorresults",
+          "to": "races",
+          "from_columns": [
+            "raceid"
+          ],
+          "to_columns": [
+            "raceid"
+          ]
+        },
+        {
+          "name": "constructorstandings_constructorid_constructors",
+          "from": "constructorstandings",
+          "to": "constructors",
+          "from_columns": [
+            "constructorid"
+          ],
+          "to_columns": [
+            "constructorid"
+          ]
+        },
+        {
+          "name": "constructorstandings_raceid_races",
+          "from": "constructorstandings",
+          "to": "races",
+          "from_columns": [
+            "raceid"
+          ],
+          "to_columns": [
+            "raceid"
+          ]
+        },
+        {
+          "name": "driverstandings_driverid_drivers",
+          "from": "driverstandings",
+          "to": "drivers",
+          "from_columns": [
+            "driverid"
+          ],
+          "to_columns": [
+            "driverid"
+          ]
+        },
+        {
+          "name": "driverstandings_raceid_races",
+          "from": "driverstandings",
+          "to": "races",
+          "from_columns": [
+            "raceid"
+          ],
+          "to_columns": [
+            "raceid"
+          ]
+        },
+        {
+          "name": "laptimes_driverid_drivers",
+          "from": "laptimes",
+          "to": "drivers",
+          "from_columns": [
+            "driverid"
+          ],
+          "to_columns": [
+            "driverid"
+          ]
+        },
+        {
+          "name": "laptimes_raceid_races",
+          "from": "laptimes",
+          "to": "races",
+          "from_columns": [
+            "raceid"
+          ],
+          "to_columns": [
+            "raceid"
+          ]
+        },
+        {
+          "name": "pitstops_driverid_drivers",
+          "from": "pitstops",
+          "to": "drivers",
+          "from_columns": [
+            "driverid"
+          ],
+          "to_columns": [
+            "driverid"
+          ]
+        },
+        {
+          "name": "pitstops_raceid_races",
+          "from": "pitstops",
+          "to": "races",
+          "from_columns": [
+            "raceid"
+          ],
+          "to_columns": [
+            "raceid"
+          ]
+        },
+        {
+          "name": "qualifying_constructorid_constructors",
+          "from": "qualifying",
+          "to": "constructors",
+          "from_columns": [
+            "constructorid"
+          ],
+          "to_columns": [
+            "constructorid"
+          ]
+        },
+        {
+          "name": "qualifying_driverid_drivers",
+          "from": "qualifying",
+          "to": "drivers",
+          "from_columns": [
+            "driverid"
+          ],
+          "to_columns": [
+            "driverid"
+          ]
+        },
+        {
+          "name": "qualifying_raceid_races",
+          "from": "qualifying",
+          "to": "races",
+          "from_columns": [
+            "raceid"
+          ],
+          "to_columns": [
+            "raceid"
+          ]
+        },
+        {
+          "name": "races_circuitid_circuits",
+          "from": "races",
+          "to": "circuits",
+          "from_columns": [
+            "circuitid"
+          ],
+          "to_columns": [
+            "circuitid"
+          ]
+        },
+        {
+          "name": "races_year_seasons",
+          "from": "races",
+          "to": "seasons",
+          "from_columns": [
+            "year"
+          ],
+          "to_columns": [
+            "year"
+          ]
+        },
+        {
+          "name": "results_constructorid_constructors",
+          "from": "results",
+          "to": "constructors",
+          "from_columns": [
+            "constructorid"
+          ],
+          "to_columns": [
+            "constructorid"
+          ]
+        },
+        {
+          "name": "results_driverid_drivers",
+          "from": "results",
+          "to": "drivers",
+          "from_columns": [
+            "driverid"
+          ],
+          "to_columns": [
+            "driverid"
+          ]
+        },
+        {
+          "name": "results_raceid_races",
+          "from": "results",
+          "to": "races",
+          "from_columns": [
+            "raceid"
+          ],
+          "to_columns": [
+            "raceid"
+          ]
+        },
+        {
+          "name": "results_statusid_status",
+          "from": "results",
+          "to": "status",
+          "from_columns": [
+            "statusid"
+          ],
+          "to_columns": [
+            "statusid"
+          ]
+        }
+      ]
+    }
+  ]
+}

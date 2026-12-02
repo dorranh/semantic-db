@@ -1,5 +1,5 @@
 {
-  "transform_version": 2,
+  "transform_version": 3,
   "schema_source": "schemas.json",
   "field_metadata": {
     "circuits.circuitid": {
@@ -14,8 +14,7 @@
       "path": "source/database_description/circuits.csv",
       "key": "circuitRef",
       "fields": [
-        "column_name",
-        "column_description"
+        "column_name"
       ]
     },
     "circuits.name": {
@@ -28,9 +27,7 @@
     "circuits.location": {
       "path": "source/database_description/circuits.csv",
       "key": "location",
-      "fields": [
-        "column_description"
-      ]
+      "fields": []
     },
     "circuits.country": {
       "path": "source/database_description/circuits.csv",
@@ -43,16 +40,14 @@
       "path": "source/database_description/circuits.csv",
       "key": "lat",
       "fields": [
-        "column_name",
-        "column_description"
+        "column_name"
       ]
     },
     "circuits.lng": {
       "path": "source/database_description/circuits.csv",
       "key": "lng",
       "fields": [
-        "column_name",
-        "column_description"
+        "column_name"
       ]
     },
     "circuits.url": {
@@ -89,16 +84,12 @@
     "constructorresults.points": {
       "path": "source/database_description/constructorResults.csv",
       "key": "points",
-      "fields": [
-        "column_description"
-      ]
+      "fields": []
     },
     "constructorresults.status": {
       "path": "source/database_description/constructorResults.csv",
       "key": "status",
-      "fields": [
-        "column_description"
-      ]
+      "fields": []
     },
     "constructorstandings.constructorstandingsid": {
       "path": "source/database_description/constructorStandings.csv",
@@ -127,16 +118,12 @@
     "constructorstandings.points": {
       "path": "source/database_description/constructorStandings.csv",
       "key": "points",
-      "fields": [
-        "column_description"
-      ]
+      "fields": []
     },
     "constructorstandings.position": {
       "path": "source/database_description/constructorStandings.csv",
       "key": "position",
-      "fields": [
-        "column_description"
-      ]
+      "fields": []
     },
     "constructorstandings.positiontext": {
       "path": "source/database_description/constructorStandings.csv",
@@ -148,9 +135,7 @@
     "constructorstandings.wins": {
       "path": "source/database_description/constructorStandings.csv",
       "key": "wins",
-      "fields": [
-        "column_description"
-      ]
+      "fields": []
     },
     "constructors.constructorid": {
       "path": "source/database_description/constructors.csv",
@@ -164,8 +149,7 @@
       "path": "source/database_description/constructors.csv",
       "key": "constructorRef",
       "fields": [
-        "column_name",
-        "column_description"
+        "column_name"
       ]
     },
     "constructors.name": {
@@ -178,9 +162,7 @@
     "constructors.nationality": {
       "path": "source/database_description/constructors.csv",
       "key": "nationality",
-      "fields": [
-        "column_description"
-      ]
+      "fields": []
     },
     "constructors.url": {
       "path": "source/database_description/constructors.csv",
@@ -215,16 +197,12 @@
     "driverstandings.points": {
       "path": "source/database_description/driverStandings.csv",
       "key": "points",
-      "fields": [
-        "column_description"
-      ]
+      "fields": []
     },
     "driverstandings.position": {
       "path": "source/database_description/driverStandings.csv",
       "key": "position",
-      "fields": [
-        "column_description"
-      ]
+      "fields": []
     },
     "driverstandings.positiontext": {
       "path": "source/database_description/driverStandings.csv",
@@ -236,9 +214,7 @@
     "driverstandings.wins": {
       "path": "source/database_description/driverStandings.csv",
       "key": "wins",
-      "fields": [
-        "column_description"
-      ]
+      "fields": []
     },
     "drivers.driverid": {
       "path": "source/database_description/drivers.csv",
@@ -252,23 +228,18 @@
       "path": "source/database_description/drivers.csv",
       "key": "driverRef",
       "fields": [
-        "column_name",
-        "column_description"
+        "column_name"
       ]
     },
     "drivers.number": {
       "path": "source/database_description/drivers.csv",
       "key": "number",
-      "fields": [
-        "column_description"
-      ]
+      "fields": []
     },
     "drivers.code": {
       "path": "source/database_description/drivers.csv",
       "key": "code",
-      "fields": [
-        "column_description"
-      ]
+      "fields": []
     },
     "drivers.forename": {
       "path": "source/database_description/drivers.csv",
@@ -295,9 +266,7 @@
     "drivers.nationality": {
       "path": "source/database_description/drivers.csv",
       "key": "nationality",
-      "fields": [
-        "column_description"
-      ]
+      "fields": []
     },
     "drivers.url": {
       "path": "source/database_description/drivers.csv",
@@ -325,30 +294,22 @@
     "laptimes.lap": {
       "path": "source/database_description/lapTimes.csv",
       "key": "lap",
-      "fields": [
-        "column_description"
-      ]
+      "fields": []
     },
     "laptimes.position": {
       "path": "source/database_description/lapTimes.csv",
       "key": "position",
-      "fields": [
-        "column_description"
-      ]
+      "fields": []
     },
     "laptimes.time": {
       "path": "source/database_description/lapTimes.csv",
       "key": "time",
-      "fields": [
-        "column_description"
-      ]
+      "fields": []
     },
     "laptimes.milliseconds": {
       "path": "source/database_description/lapTimes.csv",
       "key": "milliseconds",
-      "fields": [
-        "column_description"
-      ]
+      "fields": []
     },
     "pitstops.raceid": {
       "path": "source/database_description/pitStops.csv",
@@ -369,37 +330,27 @@
     "pitstops.stop": {
       "path": "source/database_description/pitStops.csv",
       "key": "stop",
-      "fields": [
-        "column_description"
-      ]
+      "fields": []
     },
     "pitstops.lap": {
       "path": "source/database_description/pitStops.csv",
       "key": "lap",
-      "fields": [
-        "column_description"
-      ]
+      "fields": []
     },
     "pitstops.time": {
       "path": "source/database_description/pitStops.csv",
       "key": "time",
-      "fields": [
-        "column_description"
-      ]
+      "fields": []
     },
     "pitstops.duration": {
       "path": "source/database_description/pitStops.csv",
       "key": "duration",
-      "fields": [
-        "column_description"
-      ]
+      "fields": []
     },
     "pitstops.milliseconds": {
       "path": "source/database_description/pitStops.csv",
       "key": "milliseconds",
-      "fields": [
-        "column_description"
-      ]
+      "fields": []
     },
     "qualifying.qualifyid": {
       "path": "source/database_description/qualifying.csv",
@@ -436,39 +387,32 @@
     "qualifying.number": {
       "path": "source/database_description/qualifying.csv",
       "key": "number",
-      "fields": [
-        "column_description"
-      ]
+      "fields": []
     },
     "qualifying.position": {
       "path": "source/database_description/qualifying.csv",
       "key": "position",
-      "fields": [
-        "column_description"
-      ]
+      "fields": []
     },
     "qualifying.q1": {
       "path": "source/database_description/qualifying.csv",
       "key": "q1",
       "fields": [
-        "column_name",
-        "column_description"
+        "column_name"
       ]
     },
     "qualifying.q2": {
       "path": "source/database_description/qualifying.csv",
       "key": "q2",
       "fields": [
-        "column_name",
-        "column_description"
+        "column_name"
       ]
     },
     "qualifying.q3": {
       "path": "source/database_description/qualifying.csv",
       "key": "q3",
       "fields": [
-        "column_name",
-        "column_description"
+        "column_name"
       ]
     },
     "races.raceid": {
@@ -482,16 +426,12 @@
     "races.year": {
       "path": "source/database_description/races.csv",
       "key": "year",
-      "fields": [
-        "column_description"
-      ]
+      "fields": []
     },
     "races.round": {
       "path": "source/database_description/races.csv",
       "key": "round",
-      "fields": [
-        "column_description"
-      ]
+      "fields": []
     },
     "races.circuitid": {
       "path": "source/database_description/races.csv",
@@ -504,23 +444,17 @@
     "races.name": {
       "path": "source/database_description/races.csv",
       "key": "name",
-      "fields": [
-        "column_description"
-      ]
+      "fields": []
     },
     "races.date": {
       "path": "source/database_description/races.csv",
       "key": "date",
-      "fields": [
-        "column_description"
-      ]
+      "fields": []
     },
     "races.time": {
       "path": "source/database_description/races.csv",
       "key": "time",
-      "fields": [
-        "column_description"
-      ]
+      "fields": []
     },
     "races.url": {
       "path": "source/database_description/races.csv",
@@ -564,23 +498,17 @@
     "results.number": {
       "path": "source/database_description/results.csv",
       "key": "number",
-      "fields": [
-        "column_description"
-      ]
+      "fields": []
     },
     "results.grid": {
       "path": "source/database_description/results.csv",
       "key": "grid",
-      "fields": [
-        "column_description"
-      ]
+      "fields": []
     },
     "results.position": {
       "path": "source/database_description/results.csv",
       "key": "position",
-      "fields": [
-        "column_description"
-      ]
+      "fields": []
     },
     "results.positiontext": {
       "path": "source/database_description/results.csv",
@@ -593,83 +521,67 @@
       "path": "source/database_description/results.csv",
       "key": "positionOrder",
       "fields": [
-        "column_name",
-        "column_description"
+        "column_name"
       ]
     },
     "results.points": {
       "path": "source/database_description/results.csv",
       "key": "points",
-      "fields": [
-        "column_description"
-      ]
+      "fields": []
     },
     "results.laps": {
       "path": "source/database_description/results.csv",
       "key": "laps",
-      "fields": [
-        "column_description"
-      ]
+      "fields": []
     },
     "results.time": {
       "path": "source/database_description/results.csv",
       "key": "time",
-      "fields": [
-        "column_description"
-      ]
+      "fields": []
     },
     "results.milliseconds": {
       "path": "source/database_description/results.csv",
       "key": "milliseconds",
-      "fields": [
-        "column_description"
-      ]
+      "fields": []
     },
     "results.fastestlap": {
       "path": "source/database_description/results.csv",
       "key": "fastestLap",
       "fields": [
-        "column_name",
-        "column_description"
+        "column_name"
       ]
     },
     "results.rank": {
       "path": "source/database_description/results.csv",
       "key": "rank",
-      "fields": [
-        "column_description"
-      ]
+      "fields": []
     },
     "results.fastestlaptime": {
       "path": "source/database_description/results.csv",
       "key": "fastestLapTime",
       "fields": [
-        "column_name",
-        "column_description"
+        "column_name"
       ]
     },
     "results.fastestlapspeed": {
       "path": "source/database_description/results.csv",
       "key": "fastestLapSpeed",
       "fields": [
-        "column_name",
-        "column_description"
+        "column_name"
       ]
     },
     "results.statusid": {
       "path": "source/database_description/results.csv",
       "key": "statusId",
       "fields": [
-        "column_name",
-        "column_description"
+        "column_name"
       ]
     },
     "seasons.year": {
       "path": "source/database_description/seasons.csv",
       "key": "year",
       "fields": [
-        "column_name",
-        "column_description"
+        "column_name"
       ]
     },
     "seasons.url": {
@@ -695,9 +607,18 @@
       ]
     }
   },
+  "description_source": {
+    "profile_file": "semantics.json",
+    "sha256": "7e1f05bf38951017491b0c1e5c5dd4fa2a3b9224a4422389fc68090bd7cbaf37",
+    "basis": [
+      "schemas.json",
+      "source/database_description/",
+      "data/"
+    ]
+  },
   "relationship_source": "source/formula_1.sqlite",
   "sha256": {
     "schema.sql": "c2841ec5ef9c8f1e7413268dcc74841d86d109d84aa8f1aa16dfada4346d8cc5",
-    "model.ossie.json": "0ab2752d62017aaee67a5768b7cad2a8950cca78a3f3b8233e50f4e92bb6d3ca"
+    "model.ossie.json": "e0b1b807e771b56511d66a4099c910c3f86fed7d046573f8e344dab6f46d7234"
   }
 }

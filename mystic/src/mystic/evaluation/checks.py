@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from contextlib import ExitStack
 from pathlib import Path
 from typing import Any
 
@@ -31,7 +32,11 @@ def validate(
                 case.datafusion_sql if dialect == "datafusion" else None
             ) or case.sql
             if reference:
-                limit = len(case.expected.rows) + 1 if case.expected else None
+                limit = (
+                    len(case.expected.rows) + 1
+                    if case.expected and not case.comparison.bird_ex
+                    else None
+                )
                 actual = engine.execute(reference, timeout, limit=limit)
                 if case.expected:
                     error = compare(actual, case.expected, case.comparison)
@@ -83,8 +88,22 @@ def check_dataset(
     try:
         dataset = load_dataset(path)
         dialect = dialect or dataset.native_engine
-        with open_engine(dataset, dialect) as engine:
-            return validate(dataset, engine, timeout, dialect)[0]
+        with ExitStack() as stack:
+            engine = stack.enter_context(open_engine(dataset, dialect))
+            reference = dataset.reference_engine or dialect
+            oracle = (
+                engine
+                if reference == dialect
+                else stack.enter_context(open_engine(dataset, reference))
+            )
+            report, _ = validate(dataset, oracle, timeout, reference)
+            report.update(
+                reference_engine=reference,
+                reference_engine_version=oracle.version,
+                engine=dialect,
+                engine_version=engine.version,
+            )
+            return report
     except (OSError, ValueError, KeyError, RuntimeError) as exc:
         return {
             "complete": False,

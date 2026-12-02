@@ -92,7 +92,9 @@ def _score(
     expected = case.expected if case.expected is not None else references[case.id]
     size = len(expected.rows) if isinstance(expected, Expected) else expected.num_rows
     try:
-        actual = engine.execute(result.sql, timeout, limit=size + 1)
+        actual = engine.execute(
+            result.sql, timeout, limit=None if case.comparison.bird_ex else size + 1
+        )
     except (ValueError, RuntimeError, TimeoutError) as exc:
         return "execution_error", str(exc)[:1024]
     difference = compare(actual, expected, case.comparison)
@@ -136,9 +138,9 @@ def _generate_cases(
         pool.shutdown(wait=True, cancel_futures=True)
 
 
-def _dependencies(configs: list[_Configuration]) -> dict[str, str]:
+def _dependencies(dialects: set[str]) -> dict[str, str]:
     databases = {
-        "psycopg" if c.settings.dialect == "postgres" else "datafusion" for c in configs
+        "psycopg" if dialect == "postgres" else "datafusion" for dialect in dialects
     }
     try:
         return {
@@ -165,11 +167,15 @@ def run_experiment(
     output: Path | None = None,
     *,
     generator: Callable[..., GenerationResult] = generate,
+    generator_fingerprint: str | None = None,
 ) -> dict[str, Any]:
     """Run or resume a TOML experiment and return its execution-accuracy report."""
     inputs = load_dataset(dataset)
     exp = _Experiment.model_validate(tomllib.loads(experiment.read_text()))
     configs = _configurations(exp, inputs)
+    targets = {c.settings.dialect for c in configs}
+    references_on = {inputs.reference_engine} if inputs.reference_engine else targets
+    dialects = targets | references_on
     catalogs = {
         (fmt, dialect): load_catalog(inputs.descriptors[fmt], dialect=dialect)
         for fmt, dialect in {(c.descriptor, c.settings.dialect) for c in configs}
@@ -191,12 +197,14 @@ def run_experiment(
             for fmt in sorted({c.descriptor for c in configs})
         },
         "code_hash": code_hash,
-        "dependencies": _dependencies(configs),
+        "dependencies": _dependencies(dialects),
         "configurations": [c.model_dump(mode="json") for c in configs],
         "clock": inputs.clock,
         "timezone": inputs.timezone,
         "query_timeout": exp.query_timeout,
     }
+    if generator_fingerprint:
+        manifest["generator_fingerprint"] = generator_fingerprint
     fingerprint = digest(manifest)
     destination = output or Path("runs") / inputs.id / fingerprint[:16]
     cases = [c for c in inputs.cases if c.scored]
@@ -225,13 +233,23 @@ def run_experiment(
         with ExitStack() as stack:
             engines = {
                 dialect: stack.enter_context(open_engine(inputs, dialect))
-                for dialect in sorted({c.settings.dialect for c in configs})
+                for dialect in sorted(dialects)
             }
             verified = {
                 dialect: validate(inputs, engine, exp.query_timeout, dialect)
                 for dialect, engine in engines.items()
+                if dialect in references_on
             }
-            reports = {dialect: result[0] for dialect, result in verified.items()}
+            reports = {}
+            for dialect in sorted(targets):
+                reference = inputs.reference_engine or dialect
+                reports[dialect] = dict(
+                    verified[reference][0],
+                    reference_engine=reference,
+                    reference_engine_version=engines[reference].version,
+                    engine=dialect,
+                    engine_version=engines[dialect].version,
+                )
             checks = (
                 next(iter(reports.values()))
                 if len(reports) == 1
@@ -247,7 +265,11 @@ def run_experiment(
                 prior = json.loads(summary_path.read_bytes())["check"]
                 for dialect, current in reports.items():
                     previous = prior.get("engines", {}).get(dialect, prior)
-                    if previous.get("engine_version") != current["engine_version"]:
+                    if (
+                        previous.get("engine_version") != current["engine_version"]
+                        or previous.get("reference_engine_version")
+                        != current["reference_engine_version"]
+                    ):
                         raise ValueError(
                             f"{dialect} version changed; choose a new output directory"
                         )
@@ -264,7 +286,9 @@ def run_experiment(
                 with records_path.open("a", encoding="utf-8") as stream:
                     for config in configs:
                         engine = engines[config.settings.dialect]
-                        references = verified[config.settings.dialect][1]
+                        references = verified[
+                            inputs.reference_engine or config.settings.dialect
+                        ][1]
                         pending = [
                             c for c in cases if (config.name, c.id) not in completed
                         ]
