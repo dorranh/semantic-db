@@ -1,0 +1,3 @@
+# Preserve upstream fixture bytes across checkouts.
+eval/datasets/*/data/*.csv -text whitespace=cr-at-eol
+eval/datasets/*/source/database_description/*.csv -text whitespace=cr-at-eol,-blank-at-eol

@@ -5,7 +5,8 @@
 - Install deps with uv
 - Lint and format with ruff
 - Typecheck with pyright
-- Unit test with
+- Unit test with pytest
+- Where applicable, use hypothesis for PBT
 - Use types. Use type aliases, newtypes, etc. where they improve readability.
 - All Python code follows the Google style guide
 - Keep docs terse and man-style as much as possible.
