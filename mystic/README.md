@@ -1,72 +1,89 @@
 # Mystic
 
-![mystic-logo](./docs/mystic-logo.png)
+<img src="./docs/mystic-logo.png" alt="Mystic logo" width="96">
 
 An agentic harness for generating SQL from natural language queries.
 
 ## Overview
 
-LLMs are quite capable at generating SQL queries. I would wager that you could point them at most databases and get a
+LLMs are quite capable at generating SQL queries - you can point them at most databases and get a
 reasonable-looking answer.
 
 But how do you know whether that answer is accurate? How much can you trust it, and how often can you expect it to be wrong?
 
 Will switching from Sol to Opus change the answer you get? How about changing your context length?
 
-How can you be sure that the model knows that the `customer` table has been deprecated for 5 years and it is actually the `client` table that contains the latest data?
+Mystic provides a harness that addresses the above, allowing you to confidently build text to SQL features and understand their limits.
 
-Mystic provides a harness that addresses the above, allowing you to confidently build text to SQL features
+## Installation
+
+This is a Python package. Install with your package manager of choice, e.g with `uv`:
+
+```bash
+uv add "git+https://github.com/dorranh/semantic-db.git#subdirectory=mystic"
+```
 
 ## Usage
 
-TODO: Flesh this out after implementation
+### Generate queries
+
+To generate queries, use the `ask` CLI command
+
+```bash
+
+uv run mystic ask "Which driver won the most races in 2016?" --config formula1.toml
 
 ```
 
-For starters this is just a CLI with an "ask" command. Ask outputs the SQL but does not connect to the target DB or evaulate it beyond basic validation where requested:
+There are several configurations to use when generating queries.
 
-> mystic ask "how much sales volume did we produce last year"
+`--mode direct` asks the model for SQL in the selected `--dialect`. `--mode extraction` asks for a structured plan that Mystic compiles to DataFusion SQL. Set `--model`, `--input-budget`, and `--output-limit` to control the model and token limits.
 
-   SELECT ...
+### Evaluating performance
 
+Use `mystic eval run` to score generated SQL against a reference dataset.
 
-Modes: Extraction | Direct
+Evaluating the accuaracy of your dataset is an extremely important step if your application depends on correctness. For example, even models like Sol can have limited accuracy when the DDL or semantic definitions are inadequately annotated.
 
-Extraction is a function of the input DB description and your query. It outputs an IR which then can be lowered into one of the supported dialects (e.g. semantic-db did something similar targeting Datafusion SQL)
+Save the following as `experiment.toml`. For a multi-configuration example, see [baseline.toml](baseline.toml).
 
-Direct asks the LLM to directly write SQl in the dialect of interest, Optionally with a linting step to catch invalid SQL.
+```toml
+[defaults]
+input_budget = 32768  # Input tokens available to each configuration
 
-DB Descriptors:
+[[configurations]]
+name = "direct-ddl"
+mode = "direct"     # Generate SQL directly
+descriptor = "ddl"  # Show the model the table definitions
+```
 
-These can either be a semantic descriptor such as Ossie (same as semantic-db) or a "raw" descriptor with the DDL (we will compute benchmarks for both to measure the impact of the semantic
-formats on mystic's accuracy).
+With Docker running and your model credentials exported, evaluate the Formula 1 dataset on PostgreSQL.
 
-Model providers:
-
-Any OpenAI-compatible API
-
-Context length, etc. should be tunable. One thing we will do is run benchmarks with different LLM settings so we can produce accuracy curves. That way users can say given model M, what context lenght gives me the
-accuracy I require while optimizing for token usage.
-
+```bash
+uv run --extra postgres mystic eval run eval/datasets/bird-minidev-formula1-2026 --experiment experiment.toml
 ```
 
 ## Supported Dialects
 
-For starters the direct mode can support Postgres, ClickHouse, DuckDB, and Datafusion SQL (semantic-db)
+### Direct SQL generation
 
-The extraction mode sticks to Datafusion SQL as a first step since we already have some reference work in semantic-db.
+PostgreSQL (`postgres` or `postgresql`), ClickHouse (`clickhouse`), DuckDB (`duckdb`), and DataFusion (`datafusion`).
+
+### Structured extraction
+
+Currently this only supports generating DataFusion SQL, though other dialects are on the roadmap.
 
 ## Benchmarks
 
-| Model          | Dataset                          | Engine     | Mode              | Descriptor    | Execution accuracy |
-| -------------- | -------------------------------- | ---------- | ----------------- | ------------- | -----------------: |
-| `gpt-6.1-sol`  | BIRD Mini-Dev Formula 1 (2026)   | PostgreSQL | Direct            | Annotated DDL |              83.6% |
-| `gpt-6.1-sol`  | BIRD Mini-Dev Formula 1 (2026)   | PostgreSQL | Direct            | DDL           |              83.6% |
-| `gpt-6.1-sol`  | BIRD Mini-Dev Formula 1 (2026)   | PostgreSQL | Direct            | Matched Ossie |              83.6% |
-| `gpt-6.1-sol`  | BIRD Mini-Dev Formula 1 (2026)   | PostgreSQL | Direct            | Ossie         |              83.6% |
-| `gpt-6-sol`    | Commerce                         | DataFusion | Direct            | DDL           |              83.0% |
-| `gpt-6.1-sol`  | BIRD Mini-Dev Formula 1 (2026)   | DataFusion | Direct            | DDL           |              72.7% |
-| `gpt-6.1-sol`  | BIRD Mini-Dev Formula 1 (2026)   | DataFusion | Direct            | Ossie         |              70.9% |
-| `gpt-4.1-mini` | Commerce                         | DataFusion | Direct            | DDL           |              67.0% |
-| `gpt-6.1-sol`  | BIRD Mini-Dev Formula 1 (2026)   | DataFusion | Extraction        | Ossie         |              12.7% |
-| `gpt-6.1-sol`  | BIRD Mini-Dev Formula 1 (2026)   | DataFusion | Extraction        | DDL           |               9.1% |
+| Model          | Dataset                        | Engine     | Mode       | Descriptor    | Execution accuracy |
+| -------------- | ------------------------------ | ---------- | ---------- | ------------- | -----------------: |
+| `gpt-6.1-sol`  | BIRD Mini-Dev Formula 1 (2026) | PostgreSQL | Direct     | Annotated DDL |              83.6% |
+| `gpt-6.1-sol`  | BIRD Mini-Dev Formula 1 (2026) | PostgreSQL | Direct     | DDL           |              83.6% |
+| `gpt-6.1-sol`  | BIRD Mini-Dev Formula 1 (2026) | PostgreSQL | Direct     | Matched Ossie |              83.6% |
+| `gpt-6.1-sol`  | BIRD Mini-Dev Formula 1 (2026) | PostgreSQL | Direct     | Ossie         |              83.6% |
+| `gpt-6-sol`    | Commerce                       | DataFusion | Direct     | DDL           |              83.0% |
+| `gpt-6.1-sol`  | BIRD Mini-Dev Formula 1 (2026) | DataFusion | Direct     | DDL           |              72.7% |
+| `gpt-6.1-sol`  | BIRD Mini-Dev Formula 1 (2026) | DataFusion | Direct     | Ossie         |              70.9% |
+| `gpt-4.1-mini` | Commerce                       | DataFusion | Direct     | DDL           |              67.0% |
+| `gpt-6.1-sol`  | BIRD Mini-Dev Formula 1 (2026) | DataFusion | Extraction | Ossie         |              12.7% |
+| `gpt-6.1-sol`  | BIRD Mini-Dev Formula 1 (2026) | DataFusion | Extraction | DDL           |               9.1% |
