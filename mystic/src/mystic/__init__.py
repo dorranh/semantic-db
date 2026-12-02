@@ -1,2 +1,8 @@
+"""Mystic text-to-SQL generation and evaluation."""
+
+
 def main() -> None:
-    print("Hello from mystic!")
+    """Run the Mystic command line interface."""
+    from mystic.cli import app
+
+    app()

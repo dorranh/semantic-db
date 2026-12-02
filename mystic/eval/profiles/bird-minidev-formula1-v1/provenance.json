@@ -1,0 +1,703 @@
+{
+  "transform_version": 2,
+  "schema_source": "schemas.json",
+  "field_metadata": {
+    "circuits.circuitid": {
+      "path": "source/database_description/circuits.csv",
+      "key": "circuitId",
+      "fields": [
+        "column_name",
+        "column_description"
+      ]
+    },
+    "circuits.circuitref": {
+      "path": "source/database_description/circuits.csv",
+      "key": "circuitRef",
+      "fields": [
+        "column_name",
+        "column_description"
+      ]
+    },
+    "circuits.name": {
+      "path": "source/database_description/circuits.csv",
+      "key": "name",
+      "fields": [
+        "column_description"
+      ]
+    },
+    "circuits.location": {
+      "path": "source/database_description/circuits.csv",
+      "key": "location",
+      "fields": [
+        "column_description"
+      ]
+    },
+    "circuits.country": {
+      "path": "source/database_description/circuits.csv",
+      "key": "country",
+      "fields": [
+        "column_description"
+      ]
+    },
+    "circuits.lat": {
+      "path": "source/database_description/circuits.csv",
+      "key": "lat",
+      "fields": [
+        "column_name",
+        "column_description"
+      ]
+    },
+    "circuits.lng": {
+      "path": "source/database_description/circuits.csv",
+      "key": "lng",
+      "fields": [
+        "column_name",
+        "column_description"
+      ]
+    },
+    "circuits.url": {
+      "path": "source/database_description/circuits.csv",
+      "key": "url",
+      "fields": [
+        "column_description"
+      ]
+    },
+    "constructorresults.constructorresultsid": {
+      "path": "source/database_description/constructorResults.csv",
+      "key": "constructorResultsId",
+      "fields": [
+        "column_name",
+        "column_description"
+      ]
+    },
+    "constructorresults.raceid": {
+      "path": "source/database_description/constructorResults.csv",
+      "key": "raceId",
+      "fields": [
+        "column_name",
+        "column_description"
+      ]
+    },
+    "constructorresults.constructorid": {
+      "path": "source/database_description/constructorResults.csv",
+      "key": "constructorId",
+      "fields": [
+        "column_name",
+        "column_description"
+      ]
+    },
+    "constructorresults.points": {
+      "path": "source/database_description/constructorResults.csv",
+      "key": "points",
+      "fields": [
+        "column_description"
+      ]
+    },
+    "constructorresults.status": {
+      "path": "source/database_description/constructorResults.csv",
+      "key": "status",
+      "fields": [
+        "column_description"
+      ]
+    },
+    "constructorstandings.constructorstandingsid": {
+      "path": "source/database_description/constructorStandings.csv",
+      "key": "constructorStandingsId",
+      "fields": [
+        "column_name",
+        "column_description"
+      ]
+    },
+    "constructorstandings.raceid": {
+      "path": "source/database_description/constructorStandings.csv",
+      "key": "raceId",
+      "fields": [
+        "column_name",
+        "column_description"
+      ]
+    },
+    "constructorstandings.constructorid": {
+      "path": "source/database_description/constructorStandings.csv",
+      "key": "constructorId",
+      "fields": [
+        "column_name",
+        "column_description"
+      ]
+    },
+    "constructorstandings.points": {
+      "path": "source/database_description/constructorStandings.csv",
+      "key": "points",
+      "fields": [
+        "column_description"
+      ]
+    },
+    "constructorstandings.position": {
+      "path": "source/database_description/constructorStandings.csv",
+      "key": "position",
+      "fields": [
+        "column_description"
+      ]
+    },
+    "constructorstandings.positiontext": {
+      "path": "source/database_description/constructorStandings.csv",
+      "key": "positionText",
+      "fields": [
+        "column_name"
+      ]
+    },
+    "constructorstandings.wins": {
+      "path": "source/database_description/constructorStandings.csv",
+      "key": "wins",
+      "fields": [
+        "column_description"
+      ]
+    },
+    "constructors.constructorid": {
+      "path": "source/database_description/constructors.csv",
+      "key": "constructorId",
+      "fields": [
+        "column_name",
+        "column_description"
+      ]
+    },
+    "constructors.constructorref": {
+      "path": "source/database_description/constructors.csv",
+      "key": "constructorRef",
+      "fields": [
+        "column_name",
+        "column_description"
+      ]
+    },
+    "constructors.name": {
+      "path": "source/database_description/constructors.csv",
+      "key": "name",
+      "fields": [
+        "column_description"
+      ]
+    },
+    "constructors.nationality": {
+      "path": "source/database_description/constructors.csv",
+      "key": "nationality",
+      "fields": [
+        "column_description"
+      ]
+    },
+    "constructors.url": {
+      "path": "source/database_description/constructors.csv",
+      "key": "url",
+      "fields": [
+        "column_description"
+      ]
+    },
+    "driverstandings.driverstandingsid": {
+      "path": "source/database_description/driverStandings.csv",
+      "key": "driverStandingsId",
+      "fields": [
+        "column_name",
+        "column_description"
+      ]
+    },
+    "driverstandings.raceid": {
+      "path": "source/database_description/driverStandings.csv",
+      "key": "raceId",
+      "fields": [
+        "column_name",
+        "column_description"
+      ]
+    },
+    "driverstandings.driverid": {
+      "path": "source/database_description/driverStandings.csv",
+      "key": "driverId",
+      "fields": [
+        "column_description"
+      ]
+    },
+    "driverstandings.points": {
+      "path": "source/database_description/driverStandings.csv",
+      "key": "points",
+      "fields": [
+        "column_description"
+      ]
+    },
+    "driverstandings.position": {
+      "path": "source/database_description/driverStandings.csv",
+      "key": "position",
+      "fields": [
+        "column_description"
+      ]
+    },
+    "driverstandings.positiontext": {
+      "path": "source/database_description/driverStandings.csv",
+      "key": "positionText",
+      "fields": [
+        "column_name"
+      ]
+    },
+    "driverstandings.wins": {
+      "path": "source/database_description/driverStandings.csv",
+      "key": "wins",
+      "fields": [
+        "column_description"
+      ]
+    },
+    "drivers.driverid": {
+      "path": "source/database_description/drivers.csv",
+      "key": "driverId",
+      "fields": [
+        "column_name",
+        "column_description"
+      ]
+    },
+    "drivers.driverref": {
+      "path": "source/database_description/drivers.csv",
+      "key": "driverRef",
+      "fields": [
+        "column_name",
+        "column_description"
+      ]
+    },
+    "drivers.number": {
+      "path": "source/database_description/drivers.csv",
+      "key": "number",
+      "fields": [
+        "column_description"
+      ]
+    },
+    "drivers.code": {
+      "path": "source/database_description/drivers.csv",
+      "key": "code",
+      "fields": [
+        "column_description"
+      ]
+    },
+    "drivers.forename": {
+      "path": "source/database_description/drivers.csv",
+      "key": "forename",
+      "fields": [
+        "column_description"
+      ]
+    },
+    "drivers.surname": {
+      "path": "source/database_description/drivers.csv",
+      "key": "surname",
+      "fields": [
+        "column_description"
+      ]
+    },
+    "drivers.dob": {
+      "path": "source/database_description/drivers.csv",
+      "key": "dob",
+      "fields": [
+        "column_name",
+        "column_description"
+      ]
+    },
+    "drivers.nationality": {
+      "path": "source/database_description/drivers.csv",
+      "key": "nationality",
+      "fields": [
+        "column_description"
+      ]
+    },
+    "drivers.url": {
+      "path": "source/database_description/drivers.csv",
+      "key": "url",
+      "fields": [
+        "column_description"
+      ]
+    },
+    "laptimes.raceid": {
+      "path": "source/database_description/lapTimes.csv",
+      "key": "raceId",
+      "fields": [
+        "column_name",
+        "column_description"
+      ]
+    },
+    "laptimes.driverid": {
+      "path": "source/database_description/lapTimes.csv",
+      "key": "driverId",
+      "fields": [
+        "column_name",
+        "column_description"
+      ]
+    },
+    "laptimes.lap": {
+      "path": "source/database_description/lapTimes.csv",
+      "key": "lap",
+      "fields": [
+        "column_description"
+      ]
+    },
+    "laptimes.position": {
+      "path": "source/database_description/lapTimes.csv",
+      "key": "position",
+      "fields": [
+        "column_description"
+      ]
+    },
+    "laptimes.time": {
+      "path": "source/database_description/lapTimes.csv",
+      "key": "time",
+      "fields": [
+        "column_description"
+      ]
+    },
+    "laptimes.milliseconds": {
+      "path": "source/database_description/lapTimes.csv",
+      "key": "milliseconds",
+      "fields": [
+        "column_description"
+      ]
+    },
+    "pitstops.raceid": {
+      "path": "source/database_description/pitStops.csv",
+      "key": "raceId",
+      "fields": [
+        "column_name",
+        "column_description"
+      ]
+    },
+    "pitstops.driverid": {
+      "path": "source/database_description/pitStops.csv",
+      "key": "driverId",
+      "fields": [
+        "column_name",
+        "column_description"
+      ]
+    },
+    "pitstops.stop": {
+      "path": "source/database_description/pitStops.csv",
+      "key": "stop",
+      "fields": [
+        "column_description"
+      ]
+    },
+    "pitstops.lap": {
+      "path": "source/database_description/pitStops.csv",
+      "key": "lap",
+      "fields": [
+        "column_description"
+      ]
+    },
+    "pitstops.time": {
+      "path": "source/database_description/pitStops.csv",
+      "key": "time",
+      "fields": [
+        "column_description"
+      ]
+    },
+    "pitstops.duration": {
+      "path": "source/database_description/pitStops.csv",
+      "key": "duration",
+      "fields": [
+        "column_description"
+      ]
+    },
+    "pitstops.milliseconds": {
+      "path": "source/database_description/pitStops.csv",
+      "key": "milliseconds",
+      "fields": [
+        "column_description"
+      ]
+    },
+    "qualifying.qualifyid": {
+      "path": "source/database_description/qualifying.csv",
+      "key": "qualifyId",
+      "fields": [
+        "column_name",
+        "column_description"
+      ]
+    },
+    "qualifying.raceid": {
+      "path": "source/database_description/qualifying.csv",
+      "key": "raceId",
+      "fields": [
+        "column_name",
+        "column_description"
+      ]
+    },
+    "qualifying.driverid": {
+      "path": "source/database_description/qualifying.csv",
+      "key": "driverId",
+      "fields": [
+        "column_name",
+        "column_description"
+      ]
+    },
+    "qualifying.constructorid": {
+      "path": "source/database_description/qualifying.csv",
+      "key": "constructorId",
+      "fields": [
+        "column_name",
+        "column_description"
+      ]
+    },
+    "qualifying.number": {
+      "path": "source/database_description/qualifying.csv",
+      "key": "number",
+      "fields": [
+        "column_description"
+      ]
+    },
+    "qualifying.position": {
+      "path": "source/database_description/qualifying.csv",
+      "key": "position",
+      "fields": [
+        "column_description"
+      ]
+    },
+    "qualifying.q1": {
+      "path": "source/database_description/qualifying.csv",
+      "key": "q1",
+      "fields": [
+        "column_name",
+        "column_description"
+      ]
+    },
+    "qualifying.q2": {
+      "path": "source/database_description/qualifying.csv",
+      "key": "q2",
+      "fields": [
+        "column_name",
+        "column_description"
+      ]
+    },
+    "qualifying.q3": {
+      "path": "source/database_description/qualifying.csv",
+      "key": "q3",
+      "fields": [
+        "column_name",
+        "column_description"
+      ]
+    },
+    "races.raceid": {
+      "path": "source/database_description/races.csv",
+      "key": "raceId",
+      "fields": [
+        "column_name",
+        "column_description"
+      ]
+    },
+    "races.year": {
+      "path": "source/database_description/races.csv",
+      "key": "year",
+      "fields": [
+        "column_description"
+      ]
+    },
+    "races.round": {
+      "path": "source/database_description/races.csv",
+      "key": "round",
+      "fields": [
+        "column_description"
+      ]
+    },
+    "races.circuitid": {
+      "path": "source/database_description/races.csv",
+      "key": "circuitId",
+      "fields": [
+        "column_name",
+        "column_description"
+      ]
+    },
+    "races.name": {
+      "path": "source/database_description/races.csv",
+      "key": "name",
+      "fields": [
+        "column_description"
+      ]
+    },
+    "races.date": {
+      "path": "source/database_description/races.csv",
+      "key": "date",
+      "fields": [
+        "column_description"
+      ]
+    },
+    "races.time": {
+      "path": "source/database_description/races.csv",
+      "key": "time",
+      "fields": [
+        "column_description"
+      ]
+    },
+    "races.url": {
+      "path": "source/database_description/races.csv",
+      "key": "url",
+      "fields": [
+        "column_description"
+      ]
+    },
+    "results.resultid": {
+      "path": "source/database_description/results.csv",
+      "key": "resultId",
+      "fields": [
+        "column_name",
+        "column_description"
+      ]
+    },
+    "results.raceid": {
+      "path": "source/database_description/results.csv",
+      "key": "raceId",
+      "fields": [
+        "column_name",
+        "column_description"
+      ]
+    },
+    "results.driverid": {
+      "path": "source/database_description/results.csv",
+      "key": "driverId",
+      "fields": [
+        "column_name",
+        "column_description"
+      ]
+    },
+    "results.constructorid": {
+      "path": "source/database_description/results.csv",
+      "key": "constructorId",
+      "fields": [
+        "column_name",
+        "column_description"
+      ]
+    },
+    "results.number": {
+      "path": "source/database_description/results.csv",
+      "key": "number",
+      "fields": [
+        "column_description"
+      ]
+    },
+    "results.grid": {
+      "path": "source/database_description/results.csv",
+      "key": "grid",
+      "fields": [
+        "column_description"
+      ]
+    },
+    "results.position": {
+      "path": "source/database_description/results.csv",
+      "key": "position",
+      "fields": [
+        "column_description"
+      ]
+    },
+    "results.positiontext": {
+      "path": "source/database_description/results.csv",
+      "key": "positionText",
+      "fields": [
+        "column_name"
+      ]
+    },
+    "results.positionorder": {
+      "path": "source/database_description/results.csv",
+      "key": "positionOrder",
+      "fields": [
+        "column_name",
+        "column_description"
+      ]
+    },
+    "results.points": {
+      "path": "source/database_description/results.csv",
+      "key": "points",
+      "fields": [
+        "column_description"
+      ]
+    },
+    "results.laps": {
+      "path": "source/database_description/results.csv",
+      "key": "laps",
+      "fields": [
+        "column_description"
+      ]
+    },
+    "results.time": {
+      "path": "source/database_description/results.csv",
+      "key": "time",
+      "fields": [
+        "column_description"
+      ]
+    },
+    "results.milliseconds": {
+      "path": "source/database_description/results.csv",
+      "key": "milliseconds",
+      "fields": [
+        "column_description"
+      ]
+    },
+    "results.fastestlap": {
+      "path": "source/database_description/results.csv",
+      "key": "fastestLap",
+      "fields": [
+        "column_name",
+        "column_description"
+      ]
+    },
+    "results.rank": {
+      "path": "source/database_description/results.csv",
+      "key": "rank",
+      "fields": [
+        "column_description"
+      ]
+    },
+    "results.fastestlaptime": {
+      "path": "source/database_description/results.csv",
+      "key": "fastestLapTime",
+      "fields": [
+        "column_name",
+        "column_description"
+      ]
+    },
+    "results.fastestlapspeed": {
+      "path": "source/database_description/results.csv",
+      "key": "fastestLapSpeed",
+      "fields": [
+        "column_name",
+        "column_description"
+      ]
+    },
+    "results.statusid": {
+      "path": "source/database_description/results.csv",
+      "key": "statusId",
+      "fields": [
+        "column_name",
+        "column_description"
+      ]
+    },
+    "seasons.year": {
+      "path": "source/database_description/seasons.csv",
+      "key": "year",
+      "fields": [
+        "column_name",
+        "column_description"
+      ]
+    },
+    "seasons.url": {
+      "path": "source/database_description/seasons.csv",
+      "key": "url",
+      "fields": [
+        "column_description"
+      ]
+    },
+    "status.statusid": {
+      "path": "source/database_description/status.csv",
+      "key": "statusId",
+      "fields": [
+        "column_name",
+        "column_description"
+      ]
+    },
+    "status.status": {
+      "path": "source/database_description/status.csv",
+      "key": "status",
+      "fields": [
+        "column_description"
+      ]
+    }
+  },
+  "relationship_source": "source/formula_1.sqlite",
+  "sha256": {
+    "schema.sql": "c2841ec5ef9c8f1e7413268dcc74841d86d109d84aa8f1aa16dfada4346d8cc5",
+    "model.ossie.json": "0ab2752d62017aaee67a5768b7cad2a8950cca78a3f3b8233e50f4e92bb6d3ca"
+  }
+}

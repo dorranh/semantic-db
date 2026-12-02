@@ -1,13 +1,21 @@
 [project]
 name = "mystic"
 version = "0.1.0"
-description = "Add your description here"
+description = "Generate SQL from database descriptors and evaluate it against executable fixtures"
 readme = "README.md"
 authors = [
     { name = "Dorran Howell", email = "<dorranh@appalachian.dev>" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "datafusion>=55.0.0",
+    "pyarrow>=26.0.1",
+    "pydantic-ai-slim[openai]>=2.77.0",
+    "pyyaml>=6.0.4",
+    "sqlglot>=30.36.0",
+    "tiktoken>=0.14.0",
+    "typer>=0.29.3",
+]
 
 [project.scripts]
 mystic = "mystic:main"
@@ -15,3 +23,23 @@ mystic = "mystic:main"
 [build-system]
 requires = ["uv_build>=0.12.13,<0.13.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "hypothesis>=6.170.27",
+    "pyright>=1.1.414",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff]
+extend-exclude = ["eval/datasets"]
+
+[tool.pyright]
+venvPath = "."
+venv = ".venv"
+include = ["src", "tests"]
+pythonVersion = "3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

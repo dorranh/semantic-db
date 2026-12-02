@@ -1,0 +1,49 @@
+# mystic ask
+
+Print one SQL query on stdout. A diagnostic goes to stderr and exits with status 1. The command reads a local descriptor and calls an OpenAI-compatible Chat Completions endpoint.
+
+```sh
+uv sync
+uv run mystic ask --config formula1.toml "List the names of the circuits in Germany."
+uv run mystic ask --descriptor warehouse.sql --dialect postgres "Count the orders."
+uv run mystic ask --descriptor model.ossie.yaml --mode extraction "List all customers."
+```
+
+Set `OPENAI_API_KEY`, `OPENAI_MODEL` and optionally `OPENAI_BASE_URL` in the shell. In the semantic-db workspace, source the parent `.env` with export enabled. Set `OPENAI_JSON_MODE=true` when the endpoint supports JSON-object responses. The opt-in live test uses these provider settings.
+
+```sh
+set -a
+. ../.env
+set +a
+MYSTIC_LIVE_TEST=1 uv run pytest -q tests/test_live_ask.py
+```
+
+## Configuration
+
+Supply `--config PATH` for reusable settings. Paths in TOML resolve from its directory. Paths supplied on the command line resolve from the working directory. CLI options override the file. Top-level keys are `descriptor`, `relationships`, `clock` and `timezone`. The clock defaults to the current UTC instant. The `[generation]` table accepts the following keys. [Example](../../formula1.toml)
+
+| Keys | Meaning |
+|---|---|
+| `mode`, `dialect` | Direct SQL in DataFusion, PostgreSQL, ClickHouse or DuckDB. Extraction compiles a semantic plan to DataFusion SQL. |
+| `model`, `endpoint`, `key_env` | Model ID, base URL and credential variable name. |
+| `input_budget`, `output_limit` | Prompt budget estimated with bundled cl100k_base BPE and Chat Completions framing, and the provider's maximum output tokens. Actual token usage comes from the provider. |
+| `selector` | `full` includes the entire descriptor. `overlap` selects whole relations by question-token overlap, breaking ties by relation ID. |
+| `temperature`, `timeout`, `retries` | Sampling temperature, timeout in seconds per attempt and maximum additional attempts. |
+| `lint`, `json_mode` | Parse direct SQL with SQLGlot and request JSON-object responses. DataFusion uses SQLGlot's generic syntax parser. The evaluator executes queries on DataFusion itself. |
+
+## Descriptors and joins
+
+DDL descriptors contain `CREATE TABLE` definitions with explicit keys. Use `--relationships PATH` to add named roles. The file is YAML or JSON and may declare composite keys. For example:
+
+```yaml
+relationships:
+  - name: shipping_customer
+    from: orders
+    to: customers
+    from_columns: [shipping_customer_id]
+    to_columns: [customer_id]
+```
+
+A named foreign key keeps its constraint name. Unnamed keys get `<source>_<key_columns>_to_<target>`. Reverse traversal uses `reverse_<name>`. The semantic compiler supports inner and left joins, multiple roles, self-joins, composite keys, projections, conjunctive predicates, grouping, aggregates, named measures, ordering and limits.
+
+An Ossie file selects one `semantic_model` with datasets, fields, relationships and optional metrics. A dataset's exposed name identifies its SQL relation by default. Use `physical_table` to override the SQL binding. Field expressions may use ANSI SQL or the configured dialect. Named measures carry a home `dataset`, a `grain` list and an aggregate expression. Mystic also reads the SEMANTIC_DB metric extension used in the vendored Commerce descriptor. Unsafe measure fanout and undeclared relationships produce diagnostics.

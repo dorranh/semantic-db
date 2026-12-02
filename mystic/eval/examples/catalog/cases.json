@@ -1,0 +1,15 @@
+[
+  {
+    "id": "titles.ordered",
+    "question": "List the titles in ascending book ID order, preserving duplicates.",
+    "primary_group": "projection",
+    "sql": "SELECT title FROM books ORDER BY id",
+    "reference_dialect": "datafusion",
+    "comparison": {"ordered": true, "assert_names": true},
+    "expected": {
+      "outcome": "result",
+      "columns": [{"name": "title", "type": "utf8"}],
+      "rows": [["Aster"], ["Luna"], ["Aster"]]
+    }
+  }
+]

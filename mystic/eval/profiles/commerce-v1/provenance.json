@@ -1,0 +1,9 @@
+{
+  "transform_version": 2,
+  "schema_source": "schemas.json",
+  "semantic_source": "model.ossie.yaml",
+  "sha256": {
+    "schema.sql": "76932052d0e010952e82bcc824f0388945c3838e0ed3e2f17bca478f9a7a588f",
+    "model.ossie.json": "f3ce87d1a0c59e989b22f4ee5da5548d78e0e34cae3de9960898b10ac4788cb3"
+  }
+}

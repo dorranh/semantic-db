@@ -1,0 +1,19 @@
+{
+  "format_version": 1,
+  "id": "book-catalog",
+  "version": "1.0.0",
+  "engine": "datafusion",
+  "context": {"reference_time": "2026-01-01T00:00:00Z", "timezone": "UTC"},
+  "descriptors": {"ddl": "schema.sql"},
+  "tables": {
+    "books": {
+      "path": "books.csv",
+      "columns": [
+        {"name": "id", "type": "int64", "nullable": false},
+        {"name": "title", "type": "utf8", "nullable": false}
+      ],
+      "row_count": 3
+    }
+  },
+  "cases": "cases.json"
+}

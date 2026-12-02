@@ -1,0 +1,4 @@
+{
+  "buyers": "SELECT \"customer_id\" AS \"buyer_id\", \"name\" AS \"buyer_name\", \"region\" AS \"region\" FROM \"customers\"",
+  "buyer_directory": "SELECT \"buyer_id\" AS \"id\", \"buyer_name\" AS \"name\" FROM \"buyers\""
+}

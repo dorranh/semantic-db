@@ -1,0 +1,9 @@
+descriptor = "eval/profiles/bird-minidev-formula1-v1/schema.sql"
+clock = "2026-10-04T00:00:00Z"
+timezone = "UTC"
+
+[generation]
+mode = "direct"
+dialect = "datafusion"
+input_budget = 32768
+output_limit = 2048

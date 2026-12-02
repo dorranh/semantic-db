@@ -1,0 +1,8 @@
+workers = 4
+
+[[configurations]]
+name = "commerce-direct-ddl"
+mode = "direct"
+descriptor = "ddl"
+input_budget = 32768
+output_limit = 2048

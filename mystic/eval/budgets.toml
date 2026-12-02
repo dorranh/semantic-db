@@ -1,0 +1,27 @@
+workers = 4
+
+[defaults]
+mode = "direct"
+dialect = "datafusion"
+descriptor = "ddl"
+output_limit = 2048
+
+[[configurations]]
+name = "coverage-512"
+selector = "full"
+input_budget = 512
+
+[[configurations]]
+name = "coverage-32768"
+selector = "full"
+input_budget = 32768
+
+[[configurations]]
+name = "overlap-512"
+selector = "overlap"
+input_budget = 512
+
+[[configurations]]
+name = "overlap-32768"
+selector = "overlap"
+input_budget = 32768
