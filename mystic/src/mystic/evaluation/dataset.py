@@ -25,6 +25,7 @@ class Table(BaseModel):
     """A CSV fixture and its explicitly typed schema."""
 
     path: Path
+    primary_key: list[str] = Field(default_factory=list)
     columns: list[Column] = Field(min_length=1)
     row_count: int | None = Field(default=None, ge=0)
     null_marker: str = r"\N"
@@ -70,12 +71,13 @@ class Expected(BaseModel):
 
 
 class Case(BaseModel):
-    """Question, scoring contract and optional DataFusion reference query."""
+    """Question, scoring contract and optional native and DataFusion reference queries."""
 
     id: str
     question: str
     primary_group: str = "all"
     sql: str | None = None
+    datafusion_sql: str | None = None
     expected: Expected | None = None
     comparison: Comparison = Field(default_factory=Comparison)
 
@@ -97,12 +99,13 @@ class Dataset:
     views: dict[str, str]
     cases: list[Case]
     fingerprint: str
+    native_engine: Literal["postgres", "datafusion"]
 
 
 class _Manifest(BaseModel):
     model_config = ConfigDict(extra="ignore")
     format_version: Literal[1]
-    engine: Literal["datafusion"] = "datafusion"
+    engine: Literal["datafusion", "postgres"] | None = None
     id: str
     version: str
     cases: str
@@ -159,6 +162,9 @@ def load_dataset(path: Path) -> Dataset:
         raise ValueError("reference_time must include a UTC offset")
     timezone = data.context["timezone"]
     ZoneInfo(timezone)
+    native_engine = data.engine or (
+        "postgres" if data.id == "bird-minidev-formula1-v1" else "datafusion"
+    )
     cases = []
     for raw in json.loads(case_path.read_bytes()):
         ident = raw["id"]
@@ -167,11 +173,20 @@ def load_dataset(path: Path) -> Dataset:
             inputs[f"expected/{ident}"] = root / expected
             expected = json.loads((root / expected).read_bytes())
         query = raw.get("sql")
-        if ident in adaptations:
-            query = adaptations[ident]["sql"]
-        elif raw.get("reference_dialect", "datafusion") != "datafusion":
-            raise ValueError(f"{ident}: provide a DataFusion reference for this engine")
-        case = Case.model_validate({**raw, "expected": expected, "sql": query})
+        if raw.get("reference_dialect", native_engine) != native_engine:
+            raise ValueError(
+                f"{ident}: reference dialect must match the dataset engine"
+            )
+        case = Case.model_validate(
+            {
+                **raw,
+                "expected": expected,
+                "sql": query,
+                "datafusion_sql": adaptations.get(ident, {}).get(
+                    "sql", raw.get("datafusion_sql")
+                ),
+            }
+        )
         if case.scored and not case.sql and case.expected is None:
             raise ValueError(f"{ident}: expected rows or a reference query required")
         cases.append(case)
@@ -205,4 +220,5 @@ def load_dataset(path: Path) -> Dataset:
         views,
         cases,
         digest.hexdigest(),
+        native_engine,
     )

@@ -1,6 +1,7 @@
 """Execution and outcome contracts for vendored and user-authored benchmarks."""
 
 import json
+import os
 import shutil
 from collections import Counter
 from pathlib import Path
@@ -11,6 +12,8 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from mystic.evaluation import check_dataset
+from mystic.evaluation.backends import open_engine
+from mystic.evaluation.checks import validate
 from mystic.evaluation.compare import compare
 from mystic.evaluation.dataset import Comparison, Expected, load_dataset
 from mystic.evaluation.engine import Engine
@@ -27,7 +30,7 @@ EXPERIMENT = ROOT / "eval/commerce.toml"
     ("name", "count"), [("bird-minidev-formula1-v1", 66), ("commerce-v1", 100)]
 )
 def test_vendored_reference_gate(name: str, count: int) -> None:
-    result = check_dataset(DATA / name)
+    result = check_dataset(DATA / name, dialect="datafusion")
     assert result["errors"] == []
     assert result["references_passed"] == result["scheduled"] == count
     if count == 100:
@@ -174,3 +177,68 @@ def test_wrong_reference_blocks_generation(tmp_path: Path) -> None:
     )
     assert not report["complete"]
     assert report["check"]["errors"][0]["case_id"] == "titles.ordered"
+
+
+@pytest.mark.skipif(
+    os.environ.get("MYSTIC_POSTGRES_TEST") != "1",
+    reason="set MYSTIC_POSTGRES_TEST=1 to run the Docker fixture",
+)
+def test_native_postgres_and_mixed_run(tmp_path: Path) -> None:
+    fixture = tmp_path / "fixture"
+    shutil.copytree(EXAMPLE, fixture)
+    path = fixture / "manifest.json"
+    manifest = json.loads(path.read_bytes())
+    manifest["engine"] = "postgres"
+    path.write_text(json.dumps(manifest))
+    path = fixture / "cases.json"
+    cases = json.loads(path.read_bytes())
+    cases[0].update(
+        reference_dialect="postgres",
+        sql="SELECT title::text FROM books ORDER BY id",
+        datafusion_sql="SELECT title FROM books ORDER BY id",
+    )
+    path.write_text(json.dumps(cases))
+    experiment = tmp_path / "mixed.toml"
+    experiment.write_text(
+        '[[configurations]]\nname="native"\nmode="direct"\n'
+        '[[configurations]]\nname="ir"\nmode="extraction"\n'
+    )
+
+    def model(question, catalog, settings, *, clock, timezone):
+        return GenerationResult(status="ok", sql="SELECT title FROM books ORDER BY id")
+
+    report = run_experiment(fixture, experiment, tmp_path / "mixed", generator=model)
+    assert report["complete"] and all(
+        score["correct"] == 1 for score in report["configurations"].values()
+    )
+    engines = report["check"]["engines"]
+    assert set(engines) == {"postgres", "datafusion"}
+    assert all(check["references_passed"] == 1 for check in engines.values())
+    records = [
+        json.loads(line)
+        for line in (tmp_path / "mixed/cases.jsonl").read_text().splitlines()
+    ]
+    assert [(r["configuration"], r["engine"]) for r in records] == [
+        ("native/1", "postgres"),
+        ("ir/1", "datafusion"),
+    ]
+
+
+@pytest.mark.skipif(
+    os.environ.get("MYSTIC_POSTGRES_TEST") != "1",
+    reason="set MYSTIC_POSTGRES_TEST=1 to run the Docker fixture",
+)
+def test_native_postgres_reference_and_session() -> None:
+    dataset = load_dataset(DATA / "bird-minidev-formula1-v1")
+    assert dataset.native_engine == "postgres"
+    with open_engine(dataset, dataset.native_engine) as engine:
+        report, _ = validate(dataset, engine, 30, dataset.native_engine)
+        assert report["errors"] == []
+        assert report["references_passed"] == 66
+        table = engine.execute("SELECT CURRENT_DATE AS same, current_user AS same")
+        assert table.column_names == ["same", "same"]
+        assert str(table[0][0].as_py()) == "2026-10-04"
+        assert table[1][0].as_py() == "mystic_reader"
+        with pytest.raises(TimeoutError):
+            engine.execute("SELECT pg_sleep(1)", timeout=0.01)
+        assert engine.execute("SELECT 1")[0][0].as_py() == 1

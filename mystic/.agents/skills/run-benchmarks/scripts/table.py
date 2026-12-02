@@ -6,7 +6,7 @@ from collections import Counter
 from fractions import Fraction
 from pathlib import Path
 
-type RowKey = tuple[str, str, str, str]
+type RowKey = tuple[str, str, str, str, str]
 
 # Configuration names distinguish release runs from the budget sweep's controls.
 SUITES = {
@@ -26,7 +26,12 @@ def _scores(directory: Path) -> dict[RowKey, Fraction]:
     if not (
         summary["complete"]
         and check["complete"]
-        and check["references_passed"] == check["scheduled"]
+        and all(
+            r["complete"]
+            and r["references_passed"] == r["scheduled"] == check["scheduled"]
+            and r["fingerprint"] == manifest["dataset_hash"]
+            for r in check.get("engines", {"single": check}).values()
+        )
         and check["fingerprint"] == manifest["dataset_hash"]
     ):
         raise ValueError(f"Incomplete or mismatched benchmark in {directory}")
@@ -34,7 +39,12 @@ def _scores(directory: Path) -> dict[RowKey, Fraction]:
     correct: Counter[RowKey] = Counter()
     scheduled: Counter[RowKey] = Counter()
     configs = manifest["configurations"]
-    if {cfg["name"].rsplit("/", 1)[0] for cfg in configs} != suite:
+    names = {cfg["name"].rsplit("/", 1)[0] for cfg in configs}
+    direct = (
+        names == {"direct-ddl", "direct-ossie"}
+        and manifest["dataset"] == "bird-minidev-formula1-v1"
+    )
+    if names != suite and not direct:
         raise ValueError(f"Expected the {dataset} release experiment in {directory}")
     for cfg in configs:
         settings = cfg["settings"]
@@ -51,6 +61,7 @@ def _scores(directory: Path) -> dict[RowKey, Fraction]:
         key = (
             settings["model"],
             dataset,
+            {"postgres": "PostgreSQL", "datafusion": "DataFusion"}[settings["dialect"]],
             settings["mode"].capitalize(),
             {"ddl": "DDL", "ossie": "Ossie"}[cfg["descriptor"]],
         )
@@ -71,17 +82,17 @@ def main() -> None:
         for directory in args.runs:
             selected = _scores(directory)
             if scores.keys() & selected.keys():
-                raise ValueError("Select one release run per model and dataset")
+                raise ValueError("Overlapping release rows across selected runs")
             scores.update(selected)
     except (OSError, KeyError, TypeError, ValueError) as exc:
         parser.exit(1, f"{parser.prog}: {exc}\n")
 
-    print("| Model | Dataset | Mode | Descriptor | Execution accuracy |")
-    print("|---|---|---|---|---:|")
+    print("| Model | Dataset | Engine | Mode | Descriptor | Execution accuracy |")
+    print("|---|---|---|---|---|---:|")
     for key in sorted(scores, key=lambda key: (-scores[key], key)):
-        model, dataset, mode, descriptor = key
+        model, dataset, engine, mode, descriptor = key
         print(
-            f"| `{model}` | {dataset} | {mode} | {descriptor} | {float(scores[key]):.1%} |"
+            f"| `{model}` | {dataset} | {engine} | {mode} | {descriptor} | {float(scores[key]):.1%} |"
         )
 
 

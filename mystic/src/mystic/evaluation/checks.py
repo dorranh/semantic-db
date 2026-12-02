@@ -7,14 +7,14 @@ from typing import Any
 
 import pyarrow as pa
 
+from .backends import QueryEngine, open_engine
 from .compare import compare
 from .dataset import Dataset, load_dataset
-from .engine import Engine
 from .types import decode
 
 
 def validate(
-    dataset: Dataset, engine: Engine, timeout: float
+    dataset: Dataset, engine: QueryEngine, timeout: float, dialect: str
 ) -> tuple[dict[str, Any], dict[str, pa.Table]]:
     """Check every result contract and retain gold tables for reference-only cases."""
     failures: list[dict[str, str]] = []
@@ -27,9 +27,12 @@ def validate(
             companions.setdefault(case.expected.outcome, []).append(case.id)
             continue
         try:
-            if case.sql:
+            reference = (
+                case.datafusion_sql if dialect == "datafusion" else None
+            ) or case.sql
+            if reference:
                 limit = len(case.expected.rows) + 1 if case.expected else None
-                actual = engine.execute(case.sql, timeout, limit=limit)
+                actual = engine.execute(reference, timeout, limit=limit)
                 if case.expected:
                     error = compare(actual, case.expected, case.comparison)
                     if error:
@@ -60,6 +63,8 @@ def validate(
         )
     return {
         "dataset": dataset.id,
+        "engine": dialect,
+        "engine_version": engine.version,
         "version": dataset.version,
         "fingerprint": dataset.fingerprint,
         "tables": len(dataset.tables),
@@ -71,12 +76,15 @@ def validate(
     }, references
 
 
-def check_dataset(path: Path, timeout: float = 30) -> dict[str, Any]:
+def check_dataset(
+    path: Path, timeout: float = 30, dialect: str | None = None
+) -> dict[str, Any]:
     """Validate a benchmark offline and return its machine-readable summary."""
     try:
         dataset = load_dataset(path)
-        with Engine(dataset) as engine:
-            return validate(dataset, engine, timeout)[0]
+        dialect = dialect or dataset.native_engine
+        with open_engine(dataset, dialect) as engine:
+            return validate(dataset, engine, timeout, dialect)[0]
     except (OSError, ValueError, KeyError, RuntimeError) as exc:
         return {
             "complete": False,

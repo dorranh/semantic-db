@@ -56,21 +56,25 @@ The extraction mode sticks to Datafusion SQL as a first step since we already ha
 
 ## Benchmarks
 
-Execution accuracy is the percentage of questions whose generated SQL returned the expected result on DataFusion. The latest full-descriptor runs cover 66 Formula 1 questions and 100 Commerce questions.
+Execution accuracy is the percentage of scored questions whose generated SQL returns the expected rows on the listed engine. Formula 1 direct mode defaults to PostgreSQL, the native dialect of this 66-question BIRD Mini-Dev snapshot. Extraction uses DataFusion. All 66 reference queries reproduced the expected rows on both engines. Commerce has 100 scored questions and uses DataFusion.
 
-| Model          | Dataset                 | Mode       | Descriptor | Execution accuracy |
-| -------------- | ----------------------- | ---------- | ---------- | -----------------: |
-| `gpt-6-sol`    | Commerce                | Direct     | DDL        |              83.0% |
-| `gpt-4.1-mini` | Commerce                | Direct     | DDL        |              67.0% |
-| `gpt-6-sol`    | BIRD Mini-Dev Formula 1 | Direct     | DDL        |              51.5% |
-| `gpt-6-sol`    | BIRD Mini-Dev Formula 1 | Direct     | Ossie      |              51.5% |
-| `gpt-6-sol`    | BIRD Mini-Dev Formula 1 | Extraction | Ossie      |              43.9% |
-| `gpt-6-sol`    | BIRD Mini-Dev Formula 1 | Extraction | DDL        |              42.4% |
-| `gpt-4.1-mini` | BIRD Mini-Dev Formula 1 | Direct     | Ossie      |              31.8% |
-| `gpt-4.1-mini` | BIRD Mini-Dev Formula 1 | Direct     | DDL        |              28.8% |
-| `gpt-4.1-mini` | BIRD Mini-Dev Formula 1 | Extraction | DDL        |              12.1% |
-| `gpt-4.1-mini` | BIRD Mini-Dev Formula 1 | Extraction | Ossie      |              10.6% |
+| Model          | Dataset                 | Engine     | Mode       | Descriptor | Execution accuracy |
+| -------------- | ----------------------- | ---------- | ---------- | ---------- | -----------------: |
+| `gpt-6-sol`    | Commerce                | DataFusion | Direct     | DDL        |              83.0% |
+| `gpt-4.1-mini` | Commerce                | DataFusion | Direct     | DDL        |              67.0% |
+| `gpt-6-sol`    | BIRD Mini-Dev Formula 1 | DataFusion | Direct     | DDL        |              51.5% |
+| `gpt-6-sol`    | BIRD Mini-Dev Formula 1 | DataFusion | Direct     | Ossie      |              51.5% |
+| `gpt-6-sol`    | BIRD Mini-Dev Formula 1 | PostgreSQL | Direct     | DDL        |              51.5% |
+| `gpt-6-sol`    | BIRD Mini-Dev Formula 1 | PostgreSQL | Direct     | Ossie      |              51.5% |
+| `gpt-6-sol`    | BIRD Mini-Dev Formula 1 | DataFusion | Extraction | Ossie      |              43.9% |
+| `gpt-6-sol`    | BIRD Mini-Dev Formula 1 | DataFusion | Extraction | DDL        |              42.4% |
+| `gpt-4.1-mini` | BIRD Mini-Dev Formula 1 | DataFusion | Direct     | Ossie      |              31.8% |
+| `gpt-4.1-mini` | BIRD Mini-Dev Formula 1 | PostgreSQL | Direct     | Ossie      |              31.8% |
+| `gpt-4.1-mini` | BIRD Mini-Dev Formula 1 | DataFusion | Direct     | DDL        |              28.8% |
+| `gpt-4.1-mini` | BIRD Mini-Dev Formula 1 | PostgreSQL | Direct     | DDL        |              28.8% |
+| `gpt-4.1-mini` | BIRD Mini-Dev Formula 1 | DataFusion | Extraction | DDL        |              12.1% |
+| `gpt-4.1-mini` | BIRD Mini-Dev Formula 1 | DataFusion | Extraction | Ossie      |              10.6% |
 
-GPT Sol used the revised prompt and extraction compiler. GPT-4.1 Mini used the earlier baseline. [Sol results](docs/generated/sol-performance.md) · [Mini results](docs/generated/benchmarks.md)
+The PostgreSQL runs used identical prompts for Sol and Mini. The historical DataFusion runs used the revised prompt and extraction compiler for Sol and the earlier baseline for Mini. [Formula 1 accuracy audit](docs/generated/formula1-accuracy-audit.md) · [DataFusion Sol results](docs/generated/sol-performance.md) · [DataFusion Mini results](docs/generated/benchmarks.md)
 
 [How to add an evaluation dataset](docs/generated/evaluation.md#add-a-dataset)

@@ -9,7 +9,8 @@ import time
 import tomllib
 from collections.abc import Callable, Iterator
 from concurrent.futures import Future, ThreadPoolExecutor, as_completed
-from importlib.metadata import version
+from contextlib import ExitStack
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from typing import Any
 
@@ -19,10 +20,10 @@ from pydantic import BaseModel, ConfigDict, Field
 from mystic.catalog import Catalog, load_catalog
 from mystic.generation import GenerationResult, Settings, generate
 
+from .backends import QueryEngine, open_engine
 from .checks import validate
 from .compare import compare
 from .dataset import Case, Dataset, Expected, load_dataset
-from .engine import Engine
 from .report import digest, output_lock, read_records, summarize, write_json
 
 
@@ -42,15 +43,27 @@ class _Configuration(BaseModel):
     repetition: int
 
 
-def _configurations(exp: _Experiment) -> list[_Configuration]:
+def _configurations(exp: _Experiment, dataset: Dataset) -> list[_Configuration]:
     configs: list[_Configuration] = []
     for raw in exp.configurations:
         values = {**exp.defaults, **raw}
         name = str(values.pop("name"))
         descriptor = str(values.pop("descriptor", "ddl"))
+        values.setdefault(
+            "dialect",
+            "datafusion"
+            if values.get("mode") == "extraction"
+            else dataset.native_engine,
+        )
+        if values["dialect"] == "postgresql":
+            values["dialect"] = "postgres"
         settings = Settings.model_validate(values)
-        if settings.dialect != "datafusion":
-            raise ValueError("execution benchmarking requires dialect=datafusion")
+        if settings.dialect not in {"postgres", "datafusion"} or (
+            settings.mode == "extraction" and settings.dialect != "datafusion"
+        ):
+            raise ValueError(
+                "Evaluation supports PostgreSQL direct and DataFusion direct or extraction"
+            )
         for rep in range(1, exp.repetitions + 1):
             configs.append(
                 _Configuration(
@@ -68,7 +81,7 @@ def _configurations(exp: _Experiment) -> list[_Configuration]:
 def _score(
     result: GenerationResult,
     case: Case,
-    engine: Engine,
+    engine: QueryEngine,
     references: dict[str, pa.Table],
     timeout: float,
 ) -> tuple[str, str | None]:
@@ -123,6 +136,29 @@ def _generate_cases(
         pool.shutdown(wait=True, cancel_futures=True)
 
 
+def _dependencies(configs: list[_Configuration]) -> dict[str, str]:
+    databases = {
+        "psycopg" if c.settings.dialect == "postgres" else "datafusion" for c in configs
+    }
+    try:
+        return {
+            lib: version(lib)
+            for lib in (
+                "mystic",
+                "pydantic-ai-slim",
+                *sorted(databases),
+                "pyarrow",
+                "sqlglot",
+                "tiktoken",
+            )
+        }
+    except PackageNotFoundError as exc:
+        extra = "postgres" if exc.name == "psycopg" else exc.name
+        raise ValueError(
+            f"Install the evaluation extra with uv sync --extra {extra}"
+        ) from exc
+
+
 def run_experiment(
     dataset: Path,
     experiment: Path,
@@ -133,10 +169,10 @@ def run_experiment(
     """Run or resume a TOML experiment and return its execution-accuracy report."""
     inputs = load_dataset(dataset)
     exp = _Experiment.model_validate(tomllib.loads(experiment.read_text()))
-    configs = _configurations(exp)
+    configs = _configurations(exp, inputs)
     catalogs = {
-        fmt: load_catalog(inputs.descriptors[fmt], dialect="datafusion")
-        for fmt in {c.descriptor for c in configs}
+        (fmt, dialect): load_catalog(inputs.descriptors[fmt], dialect=dialect)
+        for fmt, dialect in {(c.descriptor, c.settings.dialect) for c in configs}
     }
     code_root = Path(__file__).resolve().parents[1]
     code_hash = digest(
@@ -152,20 +188,10 @@ def run_experiment(
         "dataset_hash": inputs.fingerprint,
         "descriptor_hashes": {
             fmt: hashlib.sha256(inputs.descriptors[fmt].read_bytes()).hexdigest()
-            for fmt in sorted(catalogs)
+            for fmt in sorted({c.descriptor for c in configs})
         },
         "code_hash": code_hash,
-        "dependencies": {
-            lib: version(lib)
-            for lib in (
-                "mystic",
-                "pydantic-ai-slim",
-                "datafusion",
-                "pyarrow",
-                "sqlglot",
-                "tiktoken",
-            )
-        },
+        "dependencies": _dependencies(configs),
         "configurations": [c.model_dump(mode="json") for c in configs],
         "clock": inputs.clock,
         "timezone": inputs.timezone,
@@ -196,8 +222,35 @@ def run_experiment(
         allowed = {(c, i.id) for c in config_names for i in cases}
         if len(records) != len(completed) or not completed <= allowed:
             raise ValueError("run contains duplicate or unrecognized case records")
-        with Engine(inputs) as engine:
-            checks, references = validate(inputs, engine, exp.query_timeout)
+        with ExitStack() as stack:
+            engines = {
+                dialect: stack.enter_context(open_engine(inputs, dialect))
+                for dialect in sorted({c.settings.dialect for c in configs})
+            }
+            verified = {
+                dialect: validate(inputs, engine, exp.query_timeout, dialect)
+                for dialect, engine in engines.items()
+            }
+            reports = {dialect: result[0] for dialect, result in verified.items()}
+            checks = (
+                next(iter(reports.values()))
+                if len(reports) == 1
+                else {
+                    "dataset": inputs.id,
+                    "fingerprint": inputs.fingerprint,
+                    "scheduled": len(cases),
+                    "complete": all(r["complete"] for r in reports.values()),
+                    "engines": reports,
+                }
+            )
+            if records and summary_path.exists():
+                prior = json.loads(summary_path.read_bytes())["check"]
+                for dialect, current in reports.items():
+                    previous = prior.get("engines", {}).get(dialect, prior)
+                    if previous.get("engine_version") != current["engine_version"]:
+                        raise ValueError(
+                            f"{dialect} version changed; choose a new output directory"
+                        )
             summary = {
                 "output": str(destination),
                 "check": checks,
@@ -210,12 +263,14 @@ def run_experiment(
             try:
                 with records_path.open("a", encoding="utf-8") as stream:
                     for config in configs:
+                        engine = engines[config.settings.dialect]
+                        references = verified[config.settings.dialect][1]
                         pending = [
                             c for c in cases if (config.name, c.id) not in completed
                         ]
                         for case, result in _generate_cases(
                             config,
-                            catalogs[config.descriptor],
+                            catalogs[config.descriptor, config.settings.dialect],
                             inputs,
                             pending,
                             exp.workers,
@@ -229,6 +284,7 @@ def run_experiment(
                                 "configuration": config.name,
                                 "case_id": case.id,
                                 "group": case.primary_group,
+                                "engine": config.settings.dialect,
                                 "status": status,
                                 "diagnostic": detail,
                                 "sql": result.sql,

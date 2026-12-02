@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import multiprocessing as mp
 from datetime import datetime
+from importlib.metadata import version as package_version
 from multiprocessing.connection import Connection
 from multiprocessing.process import BaseProcess
 from typing import Any, Self
@@ -12,9 +13,9 @@ from zoneinfo import ZoneInfo
 import pyarrow as pa
 import pyarrow.csv as pcsv
 from datafusion import SessionConfig, SessionContext, SQLOptions
-from sqlglot import Tokenizer, exp, parse
 
 from .dataset import Dataset, Table
+from .fixture_sql import freeze_clock, validate_fixture_query
 from .types import arrow_type, decode
 
 
@@ -56,33 +57,6 @@ def _load_table(table: Table) -> pa.Table:
     return pa.Table.from_arrays(columns, schema=schema)
 
 
-def _freeze_clock(sql: str, clock: datetime) -> str:
-    """Replace SQL clock expressions at token boundaries, preserving literal text."""
-    tokens = Tokenizer().tokenize(sql)
-    expressions = {
-        "current_date": f"DATE '{clock.date().isoformat()}'",
-        "current_timestamp": f"TIMESTAMPTZ '{clock.isoformat()}'",
-        "now": f"TIMESTAMPTZ '{clock.isoformat()}'",
-        "localtimestamp": f"TIMESTAMP '{clock.replace(tzinfo=None).isoformat()}'",
-        "current_time": f"TIME '{clock.time().isoformat()}'",
-        "localtime": f"TIME '{clock.time().isoformat()}'",
-    }
-    for i in reversed(range(len(tokens))):
-        token = tokens[i]
-        word = sql[token.start : token.end + 1].lower()
-        if word not in expressions:
-            continue
-        has_call = i + 2 < len(tokens) and [t.text for t in tokens[i + 1 : i + 3]] == [
-            "(",
-            ")",
-        ]
-        if word == "now" and not has_call:
-            continue
-        end = tokens[i + 2].end if has_call else token.end
-        sql = sql[: token.start] + expressions[word] + sql[end + 1 :]
-    return sql
-
-
 def _session(dataset: Dataset) -> SessionContext:
     config = SessionConfig().with_target_partitions(1)
     config.set("datafusion.execution.time_zone", dataset.timezone)
@@ -98,27 +72,6 @@ def _session(dataset: Dataset) -> SessionContext:
     for name, sql in dataset.views.items():
         ctx.register_view(name, ctx.sql(sql))
     return ctx
-
-
-def _fixture_query(sql: str, relations: set[str]) -> None:
-    """Allow SELECT queries over registered tables, views and query-local CTEs."""
-    statements = parse(sql, read="postgres")
-    if len(statements) != 1 or not isinstance(statements[0], exp.Query):
-        raise ValueError("fixture execution requires a single read-only query")
-    query = statements[0]
-    local = {cte.alias.lower() for cte in query.find_all(exp.CTE)}
-    for table in query.find_all(exp.Table):
-        if not isinstance(table.this, exp.Identifier):
-            raise TypeError("fixture execution requires named fixture relations")
-        name = table.name.lower()
-        if not table.db and not table.catalog and name in local:
-            continue
-        if (
-            name not in relations
-            or table.db.lower() not in {"", "public"}
-            or table.catalog.lower() not in {"", "datafusion"}
-        ):
-            raise ValueError(f"unknown fixture relation {table.sql()}")
 
 
 def _serve(pipe: Connection, dataset: Dataset) -> None:
@@ -139,8 +92,8 @@ def _serve(pipe: Connection, dataset: Dataset) -> None:
         while request := pipe.recv():
             sql, limit = request
             try:
-                _fixture_query(sql, relations)
-                frame = ctx.sql(_freeze_clock(sql, clock), options=options)
+                validate_fixture_query(sql, relations)
+                frame = ctx.sql(freeze_clock(sql, clock), options=options)
                 if limit is not None:
                     frame = frame.limit(limit)
                 schema = frame.schema()
@@ -159,6 +112,8 @@ def _serve(pipe: Connection, dataset: Dataset) -> None:
 
 class Engine:
     """Execute queries against typed fixture tables under a per-case deadline."""
+
+    version = package_version("datafusion")
 
     def __init__(self, dataset: Dataset):
         self.dataset = dataset

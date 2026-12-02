@@ -8,14 +8,17 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
-    "datafusion>=55.0.0",
-    "pyarrow>=26.0.1",
     "pydantic-ai-slim[openai]>=2.77.0",
     "pyyaml>=6.0.4",
     "sqlglot>=30.36.0",
     "tiktoken>=0.14.0",
     "typer>=0.29.3",
 ]
+
+[project.optional-dependencies]
+datafusion = ["datafusion>=55.0.0", "pyarrow>=26.0.1"]
+postgres = ["psycopg[binary]>=3.2", "pyarrow>=26.0.1"]
+all = ["mystic[datafusion,postgres]"]
 
 [project.scripts]
 mystic = "mystic:main"

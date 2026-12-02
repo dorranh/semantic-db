@@ -18,7 +18,7 @@ app = typer.Typer(
     help="Generate SQL from a database descriptor.",
 )
 evaluation = typer.Typer(
-    no_args_is_help=True, help="Check fixtures and score SQL on DataFusion."
+    no_args_is_help=True, help="Check fixtures and score SQL on the selected engine."
 )
 app.add_typer(evaluation, name="eval")
 
@@ -113,12 +113,25 @@ def ask(
 
 @evaluation.command()
 def check(
-    dataset: Path, timeout: Annotated[float, typer.Option(min=0.01)] = 30.0
+    dataset: Path,
+    timeout: Annotated[float, typer.Option(min=0.01)] = 30.0,
+    engine: Annotated[
+        str | None,
+        typer.Option(
+            help="Override the native fixture engine (postgres or datafusion)."
+        ),
+    ] = None,
 ) -> None:
     """Run offline fixture and reference checks."""
     from mystic.evaluation import check_dataset
 
-    report = check_dataset(dataset, timeout)
+    try:
+        report = check_dataset(dataset, timeout, engine)
+    except ModuleNotFoundError as exc:
+        _fail(
+            f"Missing {exc.name}. Install the evaluation dependencies with uv sync --extra all"
+        )
+        return
     typer.echo(json.dumps(report, indent=2))
     if not report["complete"]:
         raise typer.Exit(1)
@@ -140,5 +153,9 @@ def run(
         typer.echo(json.dumps(report, indent=2))
         if not report["complete"]:
             raise typer.Exit(1)
+    except ModuleNotFoundError as exc:
+        _fail(
+            f"Missing {exc.name}. Install the evaluation dependencies with uv sync --extra all"
+        )
     except (OSError, KeyError, RuntimeError, ValueError) as exc:
         _fail(exc)
