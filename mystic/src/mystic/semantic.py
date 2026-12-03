@@ -24,6 +24,7 @@ class Join(_Node):
     relationship: str
     alias: str = Field(alias="as")
     kind: Literal["inner", "left"] = "inner"
+    on: list[Predicate] = Field(default_factory=list)
 
 
 class NamedMeasure(_Node):
@@ -34,15 +35,38 @@ class NamedMeasure(_Node):
     alias: str = Field(alias="as")
 
 
+type _ValueFormat = Literal["native", "number", "minutes_seconds"]
+type _Literal = str | int | float | bool
+
+
 class Predicate(_Node):
-    """Compare a bound field to a typed literal, or test it for null."""
+    """Compare one field to a literal, a set of values, or a missing-value test."""
 
     field: str
-    op: Literal["eq", "ne", "lt", "le", "gt", "ge", "is_null", "is_not_null"]
-    value: str | int | float | bool | None = None
+    op: Literal[
+        "eq",
+        "ne",
+        "lt",
+        "le",
+        "gt",
+        "ge",
+        "in",
+        "is_null",
+        "is_not_null",
+        "is_blank",
+        "is_not_blank",
+    ]
+    value: _Literal | list[_Literal] | None = None
+    other_field: str | None = None
+    value_as: _ValueFormat = "native"
 
 
-type _ValueFormat = Literal["native", "number", "minutes_seconds"]
+class Concat(_Node):
+    """Join projected text components into one output, in field order."""
+
+    concat: Annotated[list[str], Field(min_length=1)]
+    separator: str = " "
+    alias: str = Field(alias="as")
 
 
 class Metric(_Node):
@@ -75,14 +99,25 @@ class Ordering(_Node):
 
     field: str
     direction: Literal["asc", "desc"] = "asc"
+    value_as: _ValueFormat = "native"
 
 
 class Rank(Ordering):
-    """Keep the top N ranks per partition, including all ties on the field."""
+    """Select a rank cutoff or a single ordinal position within each partition."""
 
-    value_as: _ValueFormat = "native"
+    nth: Annotated[int, Field(ge=1)] | None = None
+    method: Literal["rank", "dense_rank", "row_number"] = "rank"
+    tie_break_by: list[Ordering] = Field(default_factory=list)
     per: list[str] = Field(default_factory=list)
     top: Annotated[int, Field(ge=1)] = 1
+
+
+class Match(_Node):
+    """Keep outer rows whose keys occur in an independently scoped query."""
+
+    fields: Annotated[list[str], Field(min_length=1)]
+    query: QueryPlan
+    exclude: bool = False
 
 
 class QueryPlan(_Node):
@@ -91,8 +126,12 @@ class QueryPlan(_Node):
     version: Literal[1] = 1
     root: str = Field(alias="from")
     joins: list[str | Join] = Field(default_factory=list)
-    select: Annotated[list[str | Aggregate | NamedMeasure | Ratio], Field(min_length=1)]
+    select: Annotated[
+        list[str | Aggregate | NamedMeasure | Ratio | Concat], Field(min_length=1)
+    ]
     where: list[Predicate] = Field(default_factory=list)
+    distinct: bool = False
+    matches: list[Match] = Field(default_factory=list)
     metrics: dict[str, Metric] = Field(default_factory=dict)
     having: list[Predicate] = Field(default_factory=list)
     rank: Rank | None = None
@@ -138,7 +177,7 @@ class _Compiler:
         self.joins: list[str] = []
         self.metrics: dict[str, tuple[str, str]] = {}
         self.grouped = bool(plan.group_by or plan.metrics) or any(
-            not isinstance(i, str) for i in plan.select
+            isinstance(i, (Metric, NamedMeasure, Ratio)) for i in plan.select
         )
 
     def field(self, ref: str) -> tuple[str, Column]:
@@ -188,7 +227,10 @@ class _Compiler:
             if k
         )
         self.graph[alias] = [(source, source_unique)]
-        self.joins.append(self._join_sql(source, alias, kind, edge))
+        sql = self._join_sql(source, alias, kind, edge)
+        if isinstance(join, Join) and join.on:
+            sql += " AND " + " AND ".join(self.predicate(p) for p in join.on)
+        self.joins.append(sql)
 
     def _join_sql(
         self, source: str, alias: str, kind: Literal["inner", "left"], edge: Edge
@@ -288,30 +330,91 @@ class _Compiler:
 
     def predicate(self, pred: Predicate) -> str:
         field, col = self.field(pred.field)
-        return self._comparison(pred, field, col.dtype)
+        other = None
+        if pred.other_field is not None:
+            expr, other_col = self.field(pred.other_field)
+            other = expr, other_col.dtype
+        return self._comparison(pred, field, col.dtype, other)
 
     @staticmethod
-    def _comparison(pred: Predicate, field: str, dtype: str) -> str:
-        if pred.op in {"is_null", "is_not_null"}:
+    def _comparison(
+        pred: Predicate, field: str, dtype: str, other: tuple[str, str] | None = None
+    ) -> str:
+        if pred.value_as != "native":
+            field = _Compiler._convert(field, dtype, pred.value_as)
+            dtype = "DOUBLE"
+        ops = {"eq": "=", "ne": "<>", "lt": "<", "le": "<=", "gt": ">", "ge": ">="}
+        if pred.other_field is not None:
+            if other is None or pred.value is not None or pred.op not in ops:
+                raise ValueError(
+                    "Field comparisons require two fields and a comparison operator"
+                )
+            rhs, rhs_type = other
+            if pred.value_as != "native":
+                rhs = _Compiler._convert(rhs, rhs_type, pred.value_as)
+                rhs_type = "DOUBLE"
+            if _type_family(rhs_type) != _type_family(dtype):
+                raise ValueError("Comparison fields have incompatible types")
+            return f"{field} {ops[pred.op]} {rhs}"
+        if pred.op in {"is_null", "is_not_null", "is_blank", "is_not_blank"}:
             if pred.value is not None:
-                raise ValueError("Null predicates take no literal")
-            return f"{field} IS " + ("NOT NULL" if pred.op == "is_not_null" else "NULL")
-        value = pred.value
-        if value is None:
-            raise ValueError("Use a null predicate for null comparisons")
-        family = (
-            "bool"
-            if isinstance(value, bool)
-            else "number"
-            if isinstance(value, (int, float))
-            else "text"
-        )
-        if family != _type_family(dtype):
-            raise ValueError(f"Literal type does not match {pred.field}")
-        op = {"eq": "=", "ne": "<>", "lt": "<", "le": "<=", "gt": ">", "ge": ">="}[
-            pred.op
-        ]
-        return f"{field} {op} {exp.convert(value).sql()}"
+                raise ValueError("Missing-value predicates take no literal")
+            if pred.op in {"is_blank", "is_not_blank"}:
+                if _type_family(dtype) != "text":
+                    raise ValueError("Blank predicates require a text field")
+                blank = rf"COALESCE(REGEXP_LIKE({field}, '^\s*$'), TRUE)"
+                return blank if pred.op == "is_blank" else f"NOT {blank}"
+            return field + (" IS NULL" if pred.op == "is_null" else " IS NOT NULL")
+        if pred.op == "in":
+            if not isinstance(pred.value, list) or not pred.value:
+                raise ValueError("IN requires a nonempty list of literals")
+            values = pred.value
+        else:
+            if pred.value is None or isinstance(pred.value, list):
+                raise ValueError(f"{pred.op} requires a single non-null literal")
+            values = [pred.value]
+        family = _type_family(dtype)
+        for value in values:
+            if isinstance(value, bool):
+                actual = "bool"
+            elif isinstance(value, str):
+                actual = "text"
+            else:
+                actual = "number"
+            if actual != family:
+                raise ValueError(f"Literal type does not match {pred.field}")
+        literals = ", ".join(exp.convert(value).sql() for value in values)
+        if pred.op == "in":
+            return f"{field} IN ({literals})"
+        return f"{field} {ops[pred.op]} {literals}"
+
+    def _match(self, match: Match) -> str:
+        if len(match.fields) != len(match.query.select):
+            raise ValueError(
+                "Match keys and subquery projection must have equal length"
+            )
+        sub = _Compiler(match.query, self.catalog)
+        query = sub.build().removesuffix(";")
+        alias = "_match"
+        while alias in self.bindings:
+            alias += "_"
+        keys = []
+        conditions = []
+        for index, (outer, inner) in enumerate(
+            zip(match.fields, match.query.select, strict=True)
+        ):
+            if not isinstance(inner, str) or inner in sub.metrics:
+                raise ValueError("A match subquery must select bound key fields")
+            left, col = self.field(outer)
+            _, other_col = sub.field(inner)
+            if _type_family(col.dtype) != _type_family(other_col.dtype):
+                raise ValueError(f"Incompatible match keys {outer} and {inner}")
+            key = f"k{index}"
+            keys.append(key)
+            conditions.append(f"{left} = {_quote(alias)}.{key}")
+        source = f"({query}) AS {_quote(alias)}({', '.join(keys)})"
+        exists = "NOT EXISTS" if match.exclude else "EXISTS"
+        return f"{exists} (SELECT 1 FROM {source} WHERE {' AND '.join(conditions)})"
 
     def _group_value(self, ref: str, context: str = "field") -> tuple[str, str]:
         if ref in self.metrics:
@@ -340,6 +443,17 @@ class _Compiler:
                     raise ValueError(f"Duplicate or empty output alias {item.alias}")
                 if isinstance(item, NamedMeasure):
                     value = self._measure(item)
+                elif isinstance(item, Concat):
+                    fields = []
+                    for ref in item.concat:
+                        expr, dtype = self._group_value(ref)
+                        if _type_family(dtype) != "text":
+                            raise ValueError(
+                                f"Concatenation requires a text field: {ref}"
+                            )
+                        fields.append(expr)
+                    separator = exp.convert(item.separator).sql()
+                    value = f"CONCAT_WS({separator}, {', '.join(fields)})"
                 elif isinstance(item, Ratio):
                     value = self._ratio(item)
                 else:
@@ -358,8 +472,16 @@ class _Compiler:
                 + ", ".join(self._group_value(f)[0] for f in rank.per)
                 + " "
             )
-        window = f"{partition}ORDER BY {field} {rank.direction.upper()} NULLS LAST"
-        return f"QUALIFY {field} IS NOT NULL AND RANK() OVER ({window}) <= {rank.top}"
+        ordering = [f"{field} {rank.direction.upper()} NULLS LAST"]
+        for term in rank.tie_break_by:
+            expr, term_dtype = self._group_value(term.field)
+            expr = self._convert(expr, term_dtype, term.value_as)
+            ordering.append(f"{expr} {term.direction.upper()} NULLS LAST")
+        if rank.nth is not None and rank.top != 1:
+            raise ValueError("Specify either nth or top for rank")
+        cutoff = f"= {rank.nth}" if rank.nth is not None else f"<= {rank.top}"
+        window = f"{partition}ORDER BY {', '.join(ordering)}"
+        return f"QUALIFY {field} IS NOT NULL AND {rank.method.upper()}() OVER ({window}) {cutoff}"
 
     def build(self) -> str:
         plan = self.plan
@@ -374,12 +496,15 @@ class _Compiler:
             self.metrics[name] = self._aggregate(spec)
         expressions, outputs = self._projection()
         parts = [
-            "SELECT " + ", ".join(expressions),
+            ("SELECT DISTINCT " if plan.distinct else "SELECT ")
+            + ", ".join(expressions),
             f"FROM {_table(home.table)} AS {_quote(plan.root)}",
             *self.joins,
         ]
-        if plan.where:
-            parts.append("WHERE " + " AND ".join(self.predicate(p) for p in plan.where))
+        conditions = [self.predicate(p) for p in plan.where]
+        conditions.extend(self._match(match) for match in plan.matches)
+        if conditions:
+            parts.append("WHERE " + " AND ".join(conditions))
         if plan.group_by:
             parts.append(
                 "GROUP BY " + ", ".join(self.field(f)[0] for f in plan.group_by)
@@ -391,8 +516,15 @@ class _Compiler:
                     raise ValueError(
                         f"HAVING requires a named metric: {predicate.field}"
                     )
+                other_metric = (
+                    self.metrics.get(predicate.other_field)
+                    if predicate.other_field is not None
+                    else None
+                )
                 conditions.append(
-                    self._comparison(predicate, *self.metrics[predicate.field])
+                    self._comparison(
+                        predicate, *self.metrics[predicate.field], other_metric
+                    )
                 )
             parts.append("HAVING " + " AND ".join(conditions))
         if plan.rank:
@@ -401,8 +533,9 @@ class _Compiler:
             order = []
             for term in plan.order_by:
                 expression = outputs.get(term.field)
-                if expression is None:
-                    expression, _ = self._group_value(term.field, "order field")
+                if expression is None or term.value_as != "native":
+                    expression, dtype = self._group_value(term.field, "order field")
+                    expression = self._convert(expression, dtype, term.value_as)
                 order.append(f"{expression} {term.direction.upper()}")
             parts.append("ORDER BY " + ", ".join(order))
         if plan.limit is not None:

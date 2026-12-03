@@ -395,3 +395,159 @@ def test_join_shorthand_requires_one_bound_path(
             "select": ["parent.name"],
         },
     ) == [("A",)]
+
+
+def test_rank_positions_and_converted_filters(tmp_path: Path) -> None:
+    path = tmp_path / "timings.sql"
+    path.write_text("CREATE TABLE timing(id INT, duration TEXT, stage TEXT)")
+    catalog = load_catalog(path)
+    engine = SessionContext()
+    engine.register_record_batches(
+        "timing",
+        [
+            pa.table(
+                {
+                    "id": [1, 2, 3, 4, 5, 6, 7],
+                    "duration": [
+                        "2:00",
+                        "1:59",
+                        "1:59",
+                        "10:01",
+                        "\t ",
+                        None,
+                        "invalid",
+                    ],
+                    "stage": ["A", "A", "B", "C", "A", "B", "A"],
+                }
+            ).to_batches()
+        ],
+    )
+    query = {"from": "timing", "select": ["timing.id"]}
+    rank = {"field": "timing.duration", "value_as": "minutes_seconds", "nth": 2}
+    assert rows(
+        engine, catalog, {**query, "rank": {**rank, "method": "dense_rank"}}
+    ) == [(1,)]
+    assert rows(
+        engine,
+        catalog,
+        {
+            **query,
+            "rank": {
+                **rank,
+                "method": "row_number",
+                "tie_break_by": [{"field": "timing.id", "direction": "desc"}],
+            },
+        },
+    ) == [(2,)]
+    assert rows(
+        engine,
+        catalog,
+        {
+            **query,
+            "where": [
+                {
+                    "field": "timing.duration",
+                    "op": "ge",
+                    "value_as": "minutes_seconds",
+                    "value": 120,
+                },
+                {"field": "timing.stage", "op": "in", "value": ["A", "C"]},
+            ],
+            "order_by": [
+                {
+                    "field": "timing.duration",
+                    "direction": "desc",
+                    "value_as": "minutes_seconds",
+                }
+            ],
+        },
+    ) == [(4,), (1,)]
+    assert rows(
+        engine,
+        catalog,
+        {
+            **query,
+            "where": [{"field": "timing.duration", "op": "is_blank"}],
+            "order_by": [{"field": "timing.id"}],
+        },
+    ) == [(5,), (6,)]
+    with pytest.raises(ValueError, match="Literal type"):
+        rows(
+            engine,
+            catalog,
+            {**query, "where": [{"field": "timing.id", "op": "in", "value": [1, "2"]}]},
+        )
+
+
+def test_concat_projection_preserves_rows_and_group_grain(
+    catalog: Catalog, engine: SessionContext
+) -> None:
+    joined = {
+        "concat": ["customers.name", "customers.name"],
+        "separator": "' ",
+        "as": "label",
+    }
+    plan = {"from": "customers", "select": [joined], "order_by": [{"field": "label"}]}
+    assert rows(engine, catalog, plan) == [("A' A",), ("B' B",)]
+    with pytest.raises(ValueError, match="Ungrouped"):
+        rows(engine, catalog, {**plan, "metrics": {"n": {"aggregate": "count"}}})
+
+
+def test_match_filters_composite_keys_without_multiplying_rows(
+    catalog: Catalog, engine: SessionContext
+) -> None:
+    plan = {
+        "from": "orders",
+        "select": [{"aggregate": "sum", "field": "orders.amount", "as": "total"}],
+        "matches": [
+            {
+                "fields": ["orders.id"],
+                "query": {"from": "items", "select": ["items.oid"]},
+            }
+        ],
+    }
+    assert rows(engine, catalog, plan) == [(120,)]
+    match = {
+        "fields": ["items.oid", "items.line"],
+        "query": {
+            "from": "refunds",
+            "select": ["refunds.oid", "refunds.line"],
+            "where": [{"field": "refunds.amount", "op": "lt", "value": 0}],
+        },
+    }
+    item_plan = {"from": "items", "select": ["items.amount"]}
+    assert rows(engine, catalog, {**item_plan, "matches": [match]}) == [(60,)]
+    assert sorted(
+        rows(engine, catalog, {**item_plan, "matches": [{**match, "exclude": True}]})
+    ) == [(20,), (40,)]
+
+
+def test_outer_join_predicate_and_comparison_between_occurrences(
+    catalog: Catalog, engine: SessionContext
+) -> None:
+    plan = {
+        "from": "orders",
+        "joins": [
+            {
+                "relationship": "payer",
+                "as": "p",
+                "kind": "left",
+                "on": [{"field": "p.name", "op": "eq", "value": "A"}],
+            }
+        ],
+        "select": ["orders.id", "p.name"],
+        "order_by": [{"field": "orders.id"}],
+    }
+    assert rows(engine, catalog, plan) == [(10, "A"), (11, None)]
+    comparison = {
+        "field": "orders.billing",
+        "op": "lt",
+        "other_field": "orders.shipping",
+    }
+    assert rows(engine, catalog, {**plan, "where": [comparison]}) == [(10, "A")]
+    with pytest.raises(ValueError, match="incompatible"):
+        rows(
+            engine,
+            catalog,
+            {**plan, "where": [{**comparison, "other_field": "p.name"}]},
+        )
