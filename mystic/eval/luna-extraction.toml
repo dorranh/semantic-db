@@ -1,0 +1,20 @@
+workers = 4
+
+[defaults]
+model = "gpt-6-luna"
+dialect = "datafusion"
+input_budget = 32768
+output_limit = 2048
+json_mode = true
+timeout = 60
+retries = 1
+selector = "full"
+descriptor = "ossie"
+
+[[configurations]]
+name = "extraction-ossie"
+mode = "extraction"
+
+[[configurations]]
+name = "direct-ossie"
+mode = "direct"

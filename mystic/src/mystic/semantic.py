@@ -20,18 +20,10 @@ class _Node(BaseModel):
 class Join(_Node):
     """Traverse one named catalog relationship from a bound occurrence."""
 
-    source: str = Field(alias="from")
+    source: str | None = Field(default=None, alias="from")
     relationship: str
     alias: str = Field(alias="as")
-    kind: Literal["inner", "left"]
-
-
-class Aggregate(_Node):
-    """Aggregate a logical field or count joined rows."""
-
-    aggregate: Literal["sum", "avg", "min", "max", "count"]
-    field: str | None = None
-    alias: str = Field(alias="as")
+    kind: Literal["inner", "left"] = "inner"
 
 
 class NamedMeasure(_Node):
@@ -50,6 +42,34 @@ class Predicate(_Node):
     value: str | int | float | bool | None = None
 
 
+type _ValueFormat = Literal["native", "number", "minutes_seconds"]
+
+
+class Metric(_Node):
+    """Aggregate over rows matching optional local predicates."""
+
+    aggregate: Literal["sum", "avg", "min", "max", "count", "count_distinct"]
+    field: str | None = None
+    value_as: _ValueFormat = "native"
+    where: list[Predicate] = Field(default_factory=list)
+
+
+class Aggregate(Metric):
+    """Project an aggregate under an output alias."""
+
+    alias: str = Field(alias="as")
+
+
+class Ratio(_Node):
+    """Compare two named metrics over the same group of rows."""
+
+    ratio: Literal["fraction", "percentage", "percentage_change"]
+    numerator: str
+    denominator: str
+    decimals: Annotated[int, Field(ge=0, le=12)] | None = None
+    alias: str = Field(alias="as")
+
+
 class Ordering(_Node):
     """Sort by a bound field, grouping key or aggregate output alias."""
 
@@ -57,14 +77,25 @@ class Ordering(_Node):
     direction: Literal["asc", "desc"] = "asc"
 
 
+class Rank(Ordering):
+    """Keep the top N ranks per partition, including all ties on the field."""
+
+    value_as: _ValueFormat = "native"
+    per: list[str] = Field(default_factory=list)
+    top: Annotated[int, Field(ge=1)] = 1
+
+
 class QueryPlan(_Node):
     """Serialized v1 semantic query over declared catalog relations."""
 
     version: Literal[1] = 1
     root: str = Field(alias="from")
-    joins: list[Join] = Field(default_factory=list)
-    select: Annotated[list[str | Aggregate | NamedMeasure], Field(min_length=1)]
+    joins: list[str | Join] = Field(default_factory=list)
+    select: Annotated[list[str | Aggregate | NamedMeasure | Ratio], Field(min_length=1)]
     where: list[Predicate] = Field(default_factory=list)
+    metrics: dict[str, Metric] = Field(default_factory=dict)
+    having: list[Predicate] = Field(default_factory=list)
+    rank: Rank | None = None
     group_by: list[str] = Field(default_factory=list)
     order_by: list[Ordering] = Field(default_factory=list)
     limit: Annotated[int, Field(ge=0)] | None = None
@@ -105,6 +136,10 @@ class _Compiler:
         self.bindings = {plan.root: plan.root}
         self.graph: dict[str, list[tuple[str, bool]]] = {plan.root: []}
         self.joins: list[str] = []
+        self.metrics: dict[str, tuple[str, str]] = {}
+        self.grouped = bool(plan.group_by or plan.metrics) or any(
+            not isinstance(i, str) for i in plan.select
+        )
 
     def field(self, ref: str) -> tuple[str, Column]:
         occurrence, _, name = ref.rpartition(".")
@@ -115,42 +150,57 @@ class _Compiler:
             raise ValueError(f"Unknown field {ref}")
         return _bound_expression(field.expression, occurrence), field
 
-    def join(self, join: Join) -> None:
-        source = self.bindings.get(join.source)
-        if source is None or join.alias in self.bindings or not join.alias:
-            raise ValueError(f"Invalid source or alias in join {join.alias}")
-        edge = next(
-            (
-                e
-                for e in self.catalog.edges
-                if (e.source, e.name) == (source, join.relationship)
-            ),
-            None,
-        )
-        if edge is None:
-            raise UnsupportedPath(
-                f"Undeclared relationship {source}.{join.relationship}"
+    def join(self, join: str | Join) -> None:
+        # A relation name abbreviates exactly one declared traversal. Keep all
+        # bound occurrences as candidates, including repeated roles of a table.
+        sources = self.bindings
+        if isinstance(join, Join) and join.source is not None:
+            if join.source not in sources:
+                raise ValueError(f"Unbound join source {join.source}")
+            sources = {join.source: sources[join.source]}
+        candidates = [
+            (occurrence, edge)
+            for occurrence, relation in sources.items()
+            for edge in self.catalog.edges
+            if edge.source == relation
+            and (
+                edge.target == join
+                if isinstance(join, str)
+                else edge.name == join.relationship
             )
-        self.bindings[join.alias] = edge.target
-        self.graph[join.source].append((join.alias, edge.target_unique))
+        ]
+        if not candidates:
+            raise UnsupportedPath(f"No declared relationship for join {join}")
+        if len(candidates) > 1:
+            raise UnsupportedPath(
+                f"Ambiguous join {join}; specify source and relationship"
+            )
+        source, edge = candidates[0]
+        alias = join if isinstance(join, str) else join.alias
+        kind = "inner" if isinstance(join, str) else join.kind
+        if not alias or alias in self.bindings:
+            raise ValueError(f"Duplicate or empty join alias {alias}")
+        self.bindings[alias] = edge.target
+        self.graph[source].append((alias, edge.target_unique))
         source_unique = any(
             set(k) <= set(edge.source_fields)
             for k in self.catalog.relations[edge.source].keys
             if k
         )
-        self.graph[join.alias] = [(join.source, source_unique)]
-        self.joins.append(self._join_sql(join, edge))
+        self.graph[alias] = [(source, source_unique)]
+        self.joins.append(self._join_sql(source, alias, kind, edge))
 
-    def _join_sql(self, join: Join, edge: Edge) -> str:
+    def _join_sql(
+        self, source: str, alias: str, kind: Literal["inner", "left"], edge: Edge
+    ) -> str:
         conditions = []
         for lkey, rkey in zip(edge.source_fields, edge.target_fields, strict=True):
-            left, _ = self.field(f"{join.source}.{lkey}")
-            right, _ = self.field(f"{join.alias}.{rkey}")
+            left, _ = self.field(f"{source}.{lkey}")
+            right, _ = self.field(f"{alias}.{rkey}")
             conditions.append(f"{left} = {right}")
         target = _table(self.catalog.relations[edge.target].table)
-        return (
-            f"{join.kind.upper()} JOIN {target} AS {_quote(join.alias)} ON "
-            + " AND ".join(conditions)
+        return f"{kind.upper()} JOIN {target} AS {_quote(alias)} ON " + " AND ".join(
+            conditions
         )
 
     def _measure(self, item: NamedMeasure) -> str:
@@ -179,18 +229,69 @@ class _Compiler:
             return f"COUNT({self.field(f'{item.occurrence}.{metric.grain[0]}')[0]})"
         return _bound_expression(metric.expression, item.occurrence)
 
-    def _aggregate(self, item: Aggregate) -> str:
+    @staticmethod
+    def _convert(field: str, dtype: str, value_as: _ValueFormat) -> str:
+        if value_as == "native":
+            return field
+        if value_as == "number":
+            return f"TRY_CAST({field} AS DOUBLE)"
+        if _type_family(dtype) != "text":
+            raise ValueError("minutes_seconds requires a duration string")
+        minutes = f"TRY_CAST(SPLIT_PART({field}, ':', 1) AS BIGINT)"
+        seconds = f"TRY_CAST(SPLIT_PART({field}, ':', 2) AS DECIMAL(24,9))"
+        return (
+            f"CASE WHEN REGEXP_LIKE({field}, '^[0-9]+:[0-5][0-9]([.][0-9]+)?$') "
+            f"THEN CAST({minutes} AS DECIMAL(24,0)) * 60 + {seconds} END"
+        )
+
+    def _aggregate(self, item: Metric) -> tuple[str, str]:
+        dtype = "BIGINT"
         if item.field is None:
-            if item.aggregate != "count":
+            if item.aggregate != "count" or item.value_as != "native":
                 raise ValueError(f"{item.aggregate} requires a field")
-            return "COUNT(*)"
-        field, col = self.field(item.field)
-        if item.aggregate in {"sum", "avg"} and _type_family(col.dtype) != "number":
-            raise ValueError(f"{item.aggregate} requires a numeric field")
-        return f"{item.aggregate.upper()}({field})"
+            expression = "COUNT(*)"
+        else:
+            field, col = self.field(item.field)
+            field = self._convert(field, col.dtype, item.value_as)
+            dtype = col.dtype if item.value_as == "native" else "DOUBLE"
+            if item.aggregate in {"sum", "avg"} and _type_family(dtype) != "number":
+                raise ValueError(f"{item.aggregate} requires a numeric field")
+            if item.aggregate == "count_distinct":
+                expression = f"COUNT(DISTINCT {field})"
+            else:
+                expression = f"{item.aggregate.upper()}({field})"
+            if item.aggregate in {"count", "count_distinct"}:
+                dtype = "BIGINT"
+        if item.where:
+            filters = " AND ".join(self.predicate(p) for p in item.where)
+            expression += f" FILTER (WHERE {filters})"
+        return expression, dtype
+
+    def _ratio(self, item: Ratio) -> str:
+        operands = []
+        for name in (item.numerator, item.denominator):
+            if (
+                name not in self.metrics
+                or _type_family(self.metrics[name][1]) != "number"
+            ):
+                raise ValueError(f"Ratio requires a numeric metric: {name}")
+            expression, _ = self.metrics[name]
+            dtype = "DOUBLE" if item.decimals is None else "DECIMAL(38,12)"
+            operands.append(f"CAST({expression} AS {dtype})")
+        numerator, denominator = operands
+        if item.ratio == "percentage_change":
+            numerator = f"({numerator} - {denominator})"
+        if item.ratio != "fraction":
+            numerator = f"100 * {numerator}"
+        result = f"{numerator} / NULLIF({denominator}, 0)"
+        return result if item.decimals is None else f"ROUND({result}, {item.decimals})"
 
     def predicate(self, pred: Predicate) -> str:
         field, col = self.field(pred.field)
+        return self._comparison(pred, field, col.dtype)
+
+    @staticmethod
+    def _comparison(pred: Predicate, field: str, dtype: str) -> str:
         if pred.op in {"is_null", "is_not_null"}:
             if pred.value is not None:
                 raise ValueError("Null predicates take no literal")
@@ -205,12 +306,60 @@ class _Compiler:
             if isinstance(value, (int, float))
             else "text"
         )
-        if family != _type_family(col.dtype):
+        if family != _type_family(dtype):
             raise ValueError(f"Literal type does not match {pred.field}")
         op = {"eq": "=", "ne": "<>", "lt": "<", "le": "<=", "gt": ">", "ge": ">="}[
             pred.op
         ]
         return f"{field} {op} {exp.convert(value).sql()}"
+
+    def _group_value(self, ref: str, context: str = "field") -> tuple[str, str]:
+        if ref in self.metrics:
+            return self.metrics[ref]
+        if self.grouped and ref not in self.plan.group_by:
+            raise ValueError(f"Ungrouped {context} {ref}")
+        field, col = self.field(ref)
+        return field, col.dtype
+
+    def _projection(self) -> tuple[list[str], dict[str, str]]:
+        expressions = []
+        outputs: dict[str, str] = {}
+        for item in self.plan.select:
+            if isinstance(item, str):
+                value, _ = self._group_value(item)
+                if item in self.metrics:
+                    value += f" AS {_quote(item)}"
+                expressions.append(value)
+                outputs[item] = _quote(item) if item in self.metrics else value
+            else:
+                if (
+                    not item.alias
+                    or item.alias in outputs
+                    or item.alias in self.metrics
+                ):
+                    raise ValueError(f"Duplicate or empty output alias {item.alias}")
+                if isinstance(item, NamedMeasure):
+                    value = self._measure(item)
+                elif isinstance(item, Ratio):
+                    value = self._ratio(item)
+                else:
+                    value, _ = self._aggregate(item)
+                expressions.append(f"{value} AS {_quote(item.alias)}")
+                outputs[item.alias] = _quote(item.alias)
+        return expressions, outputs
+
+    def _rank(self, rank: Rank) -> str:
+        field, dtype = self._group_value(rank.field)
+        field = self._convert(field, dtype, rank.value_as)
+        partition = ""
+        if rank.per:
+            partition = (
+                "PARTITION BY "
+                + ", ".join(self._group_value(f)[0] for f in rank.per)
+                + " "
+            )
+        window = f"{partition}ORDER BY {field} {rank.direction.upper()} NULLS LAST"
+        return f"QUALIFY {field} IS NOT NULL AND RANK() OVER ({window}) <= {rank.top}"
 
     def build(self) -> str:
         plan = self.plan
@@ -219,28 +368,11 @@ class _Compiler:
             raise ValueError(f"Unknown root {plan.root}")
         for join in plan.joins:
             self.join(join)
-        expressions = []
-        outputs: dict[str, str] = {}
-        grouped = bool(plan.group_by) or any(
-            not isinstance(i, str) for i in plan.select
-        )
-        for item in plan.select:
-            if isinstance(item, str):
-                if grouped and item not in plan.group_by:
-                    raise ValueError(f"Ungrouped field {item}")
-                value, _ = self.field(item)
-                expressions.append(value)
-                outputs[item] = value
-            else:
-                if not item.alias or item.alias in outputs:
-                    raise ValueError(f"Duplicate or empty output alias {item.alias}")
-                value = (
-                    self._measure(item)
-                    if isinstance(item, NamedMeasure)
-                    else self._aggregate(item)
-                )
-                expressions.append(f"{value} AS {_quote(item.alias)}")
-                outputs[item.alias] = _quote(item.alias)
+        for name, spec in plan.metrics.items():
+            if not name or "." in name:
+                raise ValueError(f"Expected an unqualified metric name: {name!r}")
+            self.metrics[name] = self._aggregate(spec)
+        expressions, outputs = self._projection()
         parts = [
             "SELECT " + ", ".join(expressions),
             f"FROM {_table(home.table)} AS {_quote(plan.root)}",
@@ -252,14 +384,25 @@ class _Compiler:
             parts.append(
                 "GROUP BY " + ", ".join(self.field(f)[0] for f in plan.group_by)
             )
+        if plan.having:
+            conditions = []
+            for predicate in plan.having:
+                if predicate.field not in self.metrics:
+                    raise ValueError(
+                        f"HAVING requires a named metric: {predicate.field}"
+                    )
+                conditions.append(
+                    self._comparison(predicate, *self.metrics[predicate.field])
+                )
+            parts.append("HAVING " + " AND ".join(conditions))
+        if plan.rank:
+            parts.append(self._rank(plan.rank))
         if plan.order_by:
             order = []
             for term in plan.order_by:
                 expression = outputs.get(term.field)
                 if expression is None:
-                    if grouped and term.field not in plan.group_by:
-                        raise ValueError(f"Ungrouped order field {term.field}")
-                    expression, _ = self.field(term.field)
+                    expression, _ = self._group_value(term.field, "order field")
                 order.append(f"{expression} {term.direction.upper()}")
             parts.append("ORDER BY " + ", ".join(order))
         if plan.limit is not None:

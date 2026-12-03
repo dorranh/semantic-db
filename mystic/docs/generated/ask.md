@@ -44,6 +44,8 @@ relationships:
     to_columns: [customer_id]
 ```
 
-A named foreign key keeps its constraint name. Unnamed keys get `<source>_<key_columns>_to_<target>`. Reverse traversal uses `reverse_<name>`. The semantic compiler supports inner and left joins, multiple roles, self-joins, composite keys, projections, conjunctive predicates, grouping, aggregates, named measures, ordering and limits.
+A named foreign key keeps its constraint name. Unnamed keys get `<source>_<key_columns>_to_<target>`. Reverse traversal uses `reverse_<name>`. A relation name in `joins` requests an inner join along a unique declared edge from an already bound occurrence. Use a role and alias for a left join or ambiguous path. The compiler also supports self-joins and composite keys.
+
+Define aggregates in `metrics` and refer to them by name in `select`, `having`, `rank` or `order_by`. A metric's `where` filters its input rows. A ratio compares two metrics within the same group and accepts an optional decimal rounding precision. Use `rank` to keep tied rows at a cutoff, optionally within each partition in `per`. Ranking and aggregation accept `value_as` for numeric text and minutes-and-seconds durations. [Worked experiment](luna-extraction.md)
 
 An Ossie file selects one `semantic_model` with datasets, fields, relationships and optional metrics. A dataset's exposed name identifies its SQL relation by default. Use `physical_table` to override the SQL binding. Field expressions may use ANSI SQL or the configured dialect. Named measures carry a home `dataset`, a `grain` list and an aggregate expression. Mystic also reads the SEMANTIC_DB metric extension used in the vendored Commerce descriptor. Unsafe measure fanout and undeclared relationships produce diagnostics.

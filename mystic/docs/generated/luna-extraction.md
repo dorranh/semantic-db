@@ -1,0 +1,55 @@
+# Luna structured extraction on BIRD Formula 1
+
+GPT-6 Luna improved from 6 to 30 correct answers on the 55-question reviewed Formula 1 split. Direct SQL answered 35 correctly. We used questions 240–259 to diagnose the extractor and reserved 260–294 for evaluation. The reserved questions come from the same database and include related qualifying-time questions.
+
+| Luna mode | Development (20) | Reserved (35) | All (55) | BIRD EX |
+|---|---:|---:|---:|---:|
+| Original extraction | 1 | 5 | 6 | 10.9% |
+| Extraction with analytical operations and explicit join sources | 2 | 0 | 2 | 3.6% |
+| Final extraction | 12 | 18 | 30 | 54.5% |
+| Direct SQL | 11 | 24 | 35 | 63.6% |
+
+## What changed
+
+Luna returned `unsupported` for 17 of the 20 original development cases. In questions 240, 241 and 246 it identified arithmetic across aggregates as a missing operation. In 253–255 and 257 it identified the need to retain all drivers tied at the fastest or slowest qualifying time.
+
+The compiler now handles filtered and distinct aggregates, ratios of named metrics, filtering and ordering by group metrics, and ranking with ties. Ranking can operate per group and compare recorded durations numerically while returning their original text. The extraction prompt illustrates how to specify a percentage and renders each relationship under its source relation.
+
+In the intermediate run, 12 of the 20 development plans failed compilation. Luna repeatedly used the destination table where the plan required the source occurrence. The final extractor lets Luna name the destination for an inner join. The compiler resolves it only when exactly one declared edge reaches that table from a bound occurrence. Role names, explicit sources and aliases still resolve ambiguous or repeated joins.
+
+Compared with original extraction, the final run gained 25 questions and lost one. Of the 25 gains, 14 plans used ranking, five used ratios and 22 used at least one destination-only join. These counts describe overlapping features used in successful plans. The experiment changed both the prompt and compiler. Compared with direct SQL, final extraction answered nine questions that direct missed, and direct answered 14 that extraction missed.
+
+## Remaining errors
+
+The final extractor produced 38 executable queries in 55 single-attempt requests. Eight returned the wrong rows. Luna marked the other 17 questions unsupported. These examples distinguish missing operations from choices made in a valid plan.
+
+| Cases | Observation |
+|---|---|
+| 262 | The one regression. Both plans compared Q2 times as text. The original excluded empty strings explicitly. The final comparison included them. Numeric duration conversion is available in ranking and aggregation, while predicates still compare the original field. |
+| 258 | The final plan applied the requested group threshold but counted race entries. The reference counts distinct drivers sharing a forename. |
+| 261, 281 | Luna could rank drivers by qualifying time. Both questions ask for second place, and one supplies a tie-breaker. The plan exposes only a top-rank cutoff. |
+| 266, 276 | Luna identified that joining the matching rows could multiply the facts being summed or counted. Both need a way to test whether a related row exists. |
+| 272 | The question needs the latest snapshot per constructor per season before summing across seasons. Aggregation currently precedes ranking. |
+
+## Token use
+
+| Mode | Mean reported input per question | Mean reported output per question | Questions reporting |
+|---|---:|---:|---:|
+| Original extraction | 7,334 | 514 | 55 |
+| Final extraction | 6,469 | 550 | 55 |
+| Direct SQL | 6,567 | 702 | 54 |
+
+Means include reported usage across retries. Direct exhausted the 2,048-token output limit on question 267, which counts as an incorrect answer. That case has no reported token usage. Token counts do not establish a billed cost.
+
+## Reproduction
+
+Each arm ran once with `gpt-6-luna`, the full curated Ossie descriptor, JSON mode, four workers, a 32,768-token input budget and a 2,048-token output cap. All 55 case IDs and descriptor file hashes matched. The model-visible prompt hashes differed on all 55 questions between the original and final extractors and between final extraction and direct SQL. Each arm executed candidates on DataFusion 55.0.0 and scored them against all 55 verified PostgreSQL 16.15 reference results. The control used Mystic's standard direct generator. [Scoring protocol](formula1-bird-2026.md)
+
+With Docker running and the workspace provider environment exported, run the paired configuration from the package root. To reproduce the original baseline, use the same TOML with Mystic at revision `68f6f9494709`. [Experiment configuration](../../eval/luna-extraction.toml)
+
+```sh
+uv run --extra all mystic eval run eval/datasets/bird-minidev-formula1-2026 \
+  --experiment eval/luna-extraction.toml --output runs/luna-paired-repeat
+```
+
+Local manifests, candidate plans, SQL and per-case verdicts are in `runs/luna-extraction/{before,after,final}`. The `after` directory contains the intermediate run. The `before` directory includes the direct control.

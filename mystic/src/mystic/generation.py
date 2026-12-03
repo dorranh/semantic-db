@@ -111,13 +111,21 @@ def _instructions(settings: Settings) -> str:
             else "Return just the SQL, without markdown fences or commentary."
         )
         return base + output
-    schema = json.dumps(QueryPlan.model_json_schema(), separators=(",", ":"))
-    return base + (
-        'Return one JSON object containing either "plan" or "unsupported" (a reason). '
-        "Follow named edges from their catalog source to their target; use the join alias for that occurrence. "
-        "Use occurrence.field for column references. You can order by a bound field without selecting it. "
-        "For unique combinations of fields, group by those fields. "
-        'Use this JSON Schema for the value of "plan": ' + schema
+    return (
+        base
+        + """
+Return one JSON object with a plan. If the plan cannot represent the answer, return "unsupported" with a specific reason.
+- from is the root relation. joins is a list of target relation names in traversal order. Example: {"from":"orders","joins":["customers"],"select":["customers.name"]}. The compiler supplies the inner join when exactly one declared edge connects a bound occurrence to the target. Use table.field.
+- For a left join, repeated table or ambiguous path, use {"relationship":"shipping_customer","as":"recipient","kind":"left"} in joins and refer to recipient.name. The role must belong to a bound relation. If multiple bound occurrences have that role, add "source" equal to the already-bound occurrence you are traversing from.
+- where is a list of {"field":ref,"op":"eq"|"ne"|"lt"|"le"|"gt"|"ge"|"is_null"|"is_not_null","value":literal}. Conditions are ANDed. Omit value for null checks.
+- metrics maps names to {"aggregate":"count"|"count_distinct"|"sum"|"avg"|"min"|"max","field":ref,"where":[predicates],"value_as":format}. Count without a field counts rows. Metric-local where filters only that metric. value_as defaults to native; number converts numeric text, minutes_seconds converts M:SS.sss durations to numeric seconds. Invalid conversions yield NULL.
+- select is a nonempty list of field refs, metric names, or objects. For an authored measure use {"measure":name,"occurrence":alias,"as":label}. For a ratio use {"ratio":"fraction"|"percentage"|"percentage_change","numerator":metricName,"denominator":metricName,"decimals":places,"as":label}. percentage_change uses (numerator - denominator) / denominator * 100. Set decimals only when rounding is requested.
+- group_by lists all nonaggregated output fields for grouped results, plus any identity keys needed to preserve grain. having is a list of predicates on metric names. Metrics may be used for filtering or ranking without selecting them.
+- rank keeps all ties at the top, after filtering and grouping. Example: "rank":{"field":"event.duration","value_as":"minutes_seconds","direction":"asc","top":1,"per":["event.category"]}. Omit per to rank globally. Rank excludes missing values and preserves the original field for display.
+- order_by is a list of {"field":refOrMetricOrOutputAlias,"direction":"asc"|"desc"}. limit caps the final row count. For unique combinations, group by the fields.
+Omit unused keys. For example, the percentage of each store's orders that were returned, rounded to one decimal:
+{"plan":{"from":"orders","metrics":{"returned":{"aggregate":"count","where":[{"field":"orders.status","op":"eq","value":"returned"}]},"total":{"aggregate":"count"}},"group_by":["orders.store"],"select":["orders.store",{"ratio":"percentage","numerator":"returned","denominator":"total","decimals":1,"as":"pct"}]}}
+"""
     )
 
 

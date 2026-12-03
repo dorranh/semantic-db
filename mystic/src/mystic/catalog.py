@@ -87,7 +87,41 @@ class Catalog(BaseModel):
         if direct and self.raw_ddl is not None:
             extras = "".join("\n-- " + json.dumps(e) for e in self.extra_edges)
             return self.raw_ddl + extras
-        return self.model_dump_json(exclude={"raw_ddl"}, exclude_defaults=True)
+        if direct:
+            return self.model_dump_json(exclude={"raw_ddl"}, exclude_defaults=True)
+        # Group roles under their source so the model can copy a traversal directly.
+        roles: dict[str, dict[str, Any]] = {name: {} for name in self.relations}
+        for edge in self.edges:
+            roles[edge.source][edge.name] = edge.model_dump(
+                exclude={"name", "source"}, exclude_defaults=True
+            )
+        relations = {}
+        for name, rel in self.relations.items():
+            fields = {
+                key: col.model_dump(
+                    exclude={"expression"} if col.expression == key else set(),
+                    exclude_defaults=True,
+                )
+                for key, col in rel.fields.items()
+            }
+            relations[name] = {
+                "fields": fields,
+                "roles": roles[name],
+                "keys": rel.keys,
+                "description": rel.description,
+            }
+        return json.dumps(
+            {
+                "relations": relations,
+                "measures": {
+                    name: m.model_dump(exclude_defaults=True)
+                    for name, m in self.measures.items()
+                },
+                "instructions": self.instructions,
+            },
+            ensure_ascii=False,
+            separators=(",", ":"),
+        )
 
 
 def sql_dialect(dialect: str) -> str | None:

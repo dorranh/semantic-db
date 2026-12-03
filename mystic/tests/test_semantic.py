@@ -237,3 +237,161 @@ def test_metric_with_authored_finalization_requires_support() -> None:
     )
     with pytest.raises(UnsupportedPath, match="finalization"):
         compile_query(plan, catalog)
+
+
+def test_filtered_metrics_and_ratio(catalog: Catalog, engine: SessionContext) -> None:
+    from decimal import Decimal
+
+    plan = {
+        "from": "items",
+        "metrics": {
+            "large": {
+                "aggregate": "count",
+                "where": [{"field": "items.amount", "op": "gt", "value": 20}],
+            },
+            "total": {"aggregate": "count"},
+        },
+        "select": [
+            {
+                "ratio": "percentage",
+                "numerator": "large",
+                "denominator": "total",
+                "decimals": 2,
+                "as": "share",
+            },
+            {
+                "ratio": "percentage_change",
+                "numerator": "large",
+                "denominator": "total",
+                "decimals": 2,
+                "as": "change",
+            },
+        ],
+    }
+    assert rows(engine, catalog, plan) == [(Decimal("66.67"), Decimal("-33.33"))]
+    assert rows(
+        engine,
+        catalog,
+        {**plan, "where": [{"field": "items.amount", "op": "lt", "value": 0}]},
+    ) == [(None, None)]
+
+
+def test_group_filter_and_order_by_hidden_metric(
+    catalog: Catalog, engine: SessionContext
+) -> None:
+    plan = {
+        "from": "items",
+        "select": ["items.oid"],
+        "group_by": ["items.oid"],
+        "metrics": {"lines": {"aggregate": "count_distinct", "field": "items.line"}},
+        "order_by": [{"field": "lines"}],
+    }
+    assert rows(engine, catalog, plan) == [(11,), (10,)]
+    assert rows(
+        engine,
+        catalog,
+        {**plan, "having": [{"field": "lines", "op": "ge", "value": 2}]},
+    ) == [(10,)]
+    with pytest.raises(ValueError, match="numeric metric"):
+        rows(
+            engine,
+            catalog,
+            {
+                **plan,
+                "select": [
+                    {
+                        "ratio": "fraction",
+                        "numerator": "items.oid",
+                        "denominator": "lines",
+                        "as": "share",
+                    }
+                ],
+            },
+        )
+
+
+def test_duration_rank_keeps_ties_per_partition(tmp_path: Path) -> None:
+    path = tmp_path / "times.sql"
+    path.write_text("CREATE TABLE times(id INT, category INT, duration TEXT)")
+    catalog = load_catalog(path)
+    engine = SessionContext()
+    engine.register_record_batches(
+        "times",
+        [
+            pa.table(
+                {
+                    "id": list(range(9)),
+                    "category": [1, 1, 1, 1, 1, 1, 2, 3, 3],
+                    "duration": [
+                        "10:00.0",
+                        "2:00.0",
+                        None,
+                        "",
+                        "02:00.000",
+                        "bad",
+                        "0:15",
+                        "9:99",
+                        None,
+                    ],
+                }
+            ).to_batches()
+        ],
+    )
+    assert rows(
+        engine,
+        catalog,
+        {
+            "from": "times",
+            "select": ["times.id", "times.duration"],
+            "rank": {
+                "field": "times.duration",
+                "value_as": "minutes_seconds",
+                "per": ["times.category"],
+            },
+            "order_by": [{"field": "times.id"}],
+        },
+    ) == [(1, "2:00.0"), (4, "02:00.000"), (6, "0:15")]
+
+
+def test_join_shorthand_requires_one_bound_path(
+    catalog: Catalog, engine: SessionContext
+) -> None:
+    assert rows(
+        engine,
+        catalog,
+        {"from": "refunds", "joins": ["items", "orders"], "select": ["orders.id"]},
+    ) == [(10,)]
+    query = {"from": "orders", "select": ["orders.id"]}
+    with pytest.raises(UnsupportedPath, match="Ambiguous"):
+        rows(engine, catalog, {**query, "joins": ["customers"]})
+    with pytest.raises(UnsupportedPath, match="No declared relationship"):
+        rows(engine, catalog, {**query, "joins": ["refunds"]})
+    roles = [
+        {"relationship": "payer", "as": "payer"},
+        {"relationship": "recipient", "as": "recipient", "kind": "left"},
+    ]
+    with pytest.raises(UnsupportedPath, match="Ambiguous"):
+        rows(
+            engine,
+            catalog,
+            {
+                **query,
+                "joins": [*roles, {"relationship": "parent_customer", "as": "parent"}],
+            },
+        )
+    assert rows(
+        engine,
+        catalog,
+        {
+            **query,
+            "joins": [
+                *roles,
+                {
+                    "source": "recipient",
+                    "relationship": "parent_customer",
+                    "as": "parent",
+                },
+            ],
+            "select": ["parent.name"],
+        },
+    ) == [("A",)]
